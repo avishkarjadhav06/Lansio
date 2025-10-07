@@ -2,6 +2,7 @@
 // import "package:firebase_core/firebase_core.dart";
 import 'package:firebase_core/firebase_core.dart';
 import "package:flutter/material.dart";
+import "package:lansio/View/SignUPPage.dart";
 import "package:lansio/View/SplashScreen.dart";
 
 void main() async {
@@ -14,7 +15,7 @@ void main() async {
       projectId: "lansio-c0991",
     ),
   );
-// >>>>>>> 7e1e081b13ff654df8530104ea9f6ce45f56be93
+
   runApp(const MyApp());
 }
 
@@ -23,6 +24,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(home: Splashscreen(), debugShowCheckedModeBanner: false);
+    return MaterialApp(home: SignUPPage(), debugShowCheckedModeBanner: false);
   }
 }

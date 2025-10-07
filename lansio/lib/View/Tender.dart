@@ -318,5 +318,3 @@ class CustomInputField extends StatelessWidget {
     );
   }
 }
-
-// Example Main Function to Run the App
