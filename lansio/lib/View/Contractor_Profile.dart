@@ -1,29 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:lansio/View/edit_Contractor_Profile.dart';
-// --- Main Application Setup ---
-// void main() {
-//   runApp(const MyApp());
-// }
+import 'package:flutter/material.dart';
 
-// class MyApp extends StatelessWidget {
-//   const MyApp({super.key});
 
-//   @override
-//   Widget build(BuildContext context) {
-//     return MaterialApp(
-//       title: 'Contractor Profile',
-//       debugShowCheckedModeBanner: false,
-//       theme: ThemeData(
-//         primarySwatch: Colors.blueGrey,
-//         useMaterial3: true,
-//         fontFamily: 'Inter',
-//       ),
-//       home:  ContractorProfileScreen(),
-//     );
-//   }
-// }
-
-// --- Profile Data Model (Placeholder) ---
+// --- Profile Data Model ---
 class ContractorProfile {
   final String name;
   final String location;
@@ -31,21 +11,43 @@ class ContractorProfile {
   final String bio;
   final List<String> postUrls; // Placeholder for image/video paths
 
-  ContractorProfile({
+  const ContractorProfile({
     required this.name,
     required this.location,
     required this.rating,
     required this.bio,
     required this.postUrls,
   });
+
+  // A helper method for creating an editable copy (used for forms)
+  ContractorProfile copyWith({
+    String? name,
+    String? location,
+    double? rating,
+    String? bio,
+    List<String>? postUrls,
+  }) {
+    return ContractorProfile(
+      name: name ?? this.name,
+      location: location ?? this.location,
+      rating: rating ?? this.rating,
+      bio: bio ?? this.bio,
+      postUrls: postUrls ?? this.postUrls,
+    );
+  }
 }
 
-// --- The Main Profile Screen Widget ---
-class ContractorProfileScreen extends StatelessWidget {
-  ContractorProfileScreen({super.key});
+// --- The Main Profile Screen Widget (Stateful to allow updates) ---
+class ContractorProfileScreen extends StatefulWidget {
+  const ContractorProfileScreen({super.key});
 
-  // Placeholder data for the contractor
-  final ContractorProfile profileData = ContractorProfile(
+  @override
+  State<ContractorProfileScreen> createState() => _ContractorProfileScreenState();
+}
+
+class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
+  // Mutable state for the profile data
+  ContractorProfile _profileData = const ContractorProfile(
     name: "Alex 'The Builder' Johnson",
     location: "San Francisco, CA",
     rating: 4.8,
@@ -61,9 +63,22 @@ class ContractorProfileScreen extends StatelessWidget {
     ],
   );
 
+  void _updateProfile(ContractorProfile updatedProfile) {
+    setState(() {
+      _profileData = updatedProfile;
+      // You would typically save this to a database here
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Profile updated successfully to: ${_profileData.name}'),
+        ),
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Color.fromARGB(255, 233, 234, 232),
       appBar: AppBar(
         title: const Text(
           'Contractor Profile',
@@ -72,16 +87,13 @@ class ContractorProfileScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 1,
         actions: [
-          // Corner Edit Option
+          // Corner Edit Option - Navigates to EditProfileScreen
           IconButton(
             icon: const Icon(Icons.edit_outlined, color: Colors.blueGrey),
             onPressed: () {
-              // TODO: Implement navigation to an edit profile screen
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) {
-                    return EditContractorProfile();
-                  },
+                  builder: (context) => EditContractorProfile(),
                 ),
               );
             },
@@ -93,8 +105,8 @@ class ContractorProfileScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            // --- Profile Picture and Info Header ---
-            _buildProfileHeader(context),
+            // --- Profile Picture and Info Header (with Cover) ---
+            _buildProfileHeader(context), // This widget now includes the cover
 
             const Divider(height: 20, thickness: 1, indent: 20, endIndent: 20),
 
@@ -131,7 +143,7 @@ class ContractorProfileScreen extends StatelessWidget {
         },
         icon: const Icon(Icons.add_a_photo_outlined),
         label: const Text('Add Post'),
-        backgroundColor: const Color(0xFF1E88E5), // A nice blue shade
+        backgroundColor: const Color.fromARGB(255, 122, 115, 225), // A nice blue shade
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
@@ -139,64 +151,137 @@ class ContractorProfileScreen extends StatelessWidget {
     );
   }
 
+  // Uses Stack for Cover and Profile Picture Overlap
   Widget _buildProfileHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24.0),
-      child: Column(
-        children: [
-          // Profile Picture in the middle
-          CircleAvatar(
-            radius: 50,
-            backgroundColor: Colors.grey.shade200,
-            backgroundImage: const NetworkImage(
-              'https://placehold.co/200x200/424242/ffffff?text=C',
-            ),
-          ),
-          const SizedBox(height: 16),
+    // Defines the height of the cover image and the profile picture radius
+    const double coverHeight = 180.0;
+    const double profilePictureRadius = 50.0;
+    
+    // The Stack height is set to cover height + profile picture radius.
+    // This places the profile picture such that its center is exactly on the bottom edge of the cover,
+    // giving a clean 50% overlap of the profile circle (which is roughly 30% of the cover's height).
+    const double stackHeight = coverHeight + profilePictureRadius; 
 
-          // Name
-          Text(
-            profileData.name,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF333333),
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Location and Rating Star (alongside/below)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          height: stackHeight, // Height for the Stack (Cover + Overlap)
+          child: Stack(
+            clipBehavior: Clip.none, // Allows the picture to draw outside the cover's bounds
             children: [
-              // Location
-              Icon(
-                Icons.location_on,
-                size: 18,
-                color: Colors.blueGrey.shade400,
+              // 1. Cover Page (Background)
+              Container(
+                height: coverHeight,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(20),
+                    bottomRight: Radius.circular(20),
+                  ),
+                  image: const DecorationImage(
+                    image: AssetImage("assets/coverimage.webp"),
+                    fit: BoxFit.cover,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Container(
+                  // Animation Recommendation: A subtle **Parallax Scroll** effect would be ideal here,
+                  // achieved by using a CustomScrollView/SliverAppBar instead of SingleChildScrollView.
+                  // For now, a subtle gradient overlay is used for visual depth.
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(20),
+                      bottomRight: Radius.circular(20),
+                    ),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withOpacity(0.0),
+                        Colors.black.withOpacity(0.2)
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              const SizedBox(width: 4),
-              Text(
-                profileData.location,
-                style: TextStyle(fontSize: 16, color: Colors.blueGrey.shade700),
-              ),
-              const SizedBox(width: 16),
 
-              // Rating Star
-              const Icon(Icons.star_rounded, color: Colors.amber, size: 20),
-              const SizedBox(width: 4),
-              Text(
-                '${profileData.rating} Rating',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF333333),
+              // 2. Profile Picture (Positioned for overlap)
+              Positioned(
+                bottom: 0, // Aligns the center of the profile picture to the bottom edge of the cover
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(4.0), // Creates a subtle white border/ring
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Theme.of(context).scaffoldBackgroundColor, // Uses screen background color for the border
+                    ),
+                    child: CircleAvatar(
+                      radius: profilePictureRadius,
+                      backgroundColor: Colors.grey.shade200,
+                      backgroundImage: AssetImage("assets/Aadesh.jpg"),
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+        
+        // --- Name, Location, Rating ---
+        // Space below the profile picture to start the text
+        const SizedBox(height: 16), 
+
+        // Name
+        Text(
+          _profileData.name,
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF333333),
+          ),
+        ),
+        const SizedBox(height: 8),
+
+        // Location and Rating Star (alongside/below)
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Location
+            Icon(Icons.location_on, size: 18, color: Colors.blueGrey.shade400),
+            const SizedBox(width: 4),
+            Text(
+              _profileData.location,
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.blueGrey.shade700,
+              ),
+            ),
+            const SizedBox(width: 16),
+
+            // Rating Star
+            const Icon(Icons.star_rounded, color: Colors.amber, size: 20),
+            const SizedBox(width: 4),
+            Text(
+              '${_profileData.rating} Rating',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF333333),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24), // Final space before the divider
+      ],
     );
   }
 
@@ -218,7 +303,7 @@ class ContractorProfileScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              profileData.bio,
+              _profileData.bio, // Use _profileData
               style: TextStyle(
                 fontSize: 16,
                 height: 1.4,
@@ -245,9 +330,9 @@ class ContractorProfileScreen extends StatelessWidget {
           mainAxisSpacing: 4.0,
           childAspectRatio: 1.0,
         ),
-        itemCount: profileData.postUrls.length,
+        itemCount: _profileData.postUrls.length, // Use _profileData
         itemBuilder: (context, index) {
-          final url = profileData.postUrls[index];
+          final url = _profileData.postUrls[index];
           // Use an AspectRatio to ensure items are square
           return AspectRatio(
             aspectRatio: 1.0,
@@ -261,9 +346,7 @@ class ContractorProfileScreen extends StatelessWidget {
                 ),
               ),
               // Optional: Display a video icon in the corner
-              child:
-                  index % 2 ==
-                      1 // Simple logic to show some are 'videos'
+              child: index % 2 == 1 // Simple logic to show some are 'videos'
                   ? const Align(
                       alignment: Alignment.bottomRight,
                       child: Padding(
@@ -272,7 +355,9 @@ class ContractorProfileScreen extends StatelessWidget {
                           Icons.videocam,
                           color: Colors.white,
                           size: 24,
-                          shadows: [Shadow(color: Colors.black, blurRadius: 4)],
+                          shadows: [
+                            Shadow(color: Colors.black, blurRadius: 4)
+                          ],
                         ),
                       ),
                     )
