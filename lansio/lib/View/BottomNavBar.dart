@@ -22,33 +22,27 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
       drawer: MenuDrawer(),
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(40),
-        child: ClipRRect(
-          borderRadius: BorderRadiusGeometry.circular(20),
-          child: AppBar(
-            // 1. Set the background color to transparent
-            backgroundColor: Colors.transparent,
-            // 2. Remove the shadow (elevation)
-            elevation: 0,
-
-            // 3. Use the flexibleSpace property for the gradient
-            flexibleSpace: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: <Color>[
-                    Color.fromARGB(90, 195, 240, 195), // A light green
-                    Color.fromARGB(255, 158, 248, 163), // A darker green
-                  ],
-                ),
-              ),
+        child: AppBar(
+          backgroundColor: const Color.fromARGB(255, 185, 250, 187),
+          elevation: 0,
+          centerTitle: true,
+          title: Text(
+            getPageTitle(currentSelectedIndex),
+            style: const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+              color: Colors.black,
             ),
           ),
         ),
       ),
+
       body: pages(currentSelectedIndex),
       bottomNavigationBar: ClipRRect(
-        borderRadius: BorderRadiusGeometry.circular(30),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
           backgroundColor: Color.fromARGB(255, 190, 241, 163),
@@ -99,6 +93,21 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
 
       default:
         return Container();
+    }
+  }
+
+  getPageTitle(int index) {
+    switch (index) {
+      case 0:
+        return "LandConnect";
+      case 1:
+        return "Explore";
+      case 2:
+        return "Messages";
+      case 3:
+        return "Profile";
+      default:
+        return "";
     }
   }
 }

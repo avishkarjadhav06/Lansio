@@ -1,10 +1,8 @@
-
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
 import 'package:lansio/Controller/LoginPageController.dart';
 import 'package:lansio/View/BottomNavBar.dart';
-import 'package:lansio/View/HomePage.dart';
 import 'package:lansio/View/LoginPage.dart';
 
 class Splashscreen extends StatefulWidget {
@@ -44,7 +42,7 @@ class _SplashscreenState extends State<Splashscreen> {
   Widget build(BuildContext context) {
     navigateToScreen(context);
     return Scaffold(
-      backgroundColor:Colors.greenAccent,
+      backgroundColor: Colors.greenAccent,
       body: Center(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
