@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lansio/View/Current_Contracts_Detail_Filling.dart';
+import 'package:lansio/View/Contractor/Current_Contracts_Detail_Filling.dart';
 
 class CurrentContracts extends StatefulWidget {
   const CurrentContracts({super.key});
@@ -148,14 +148,17 @@ class _ContractDetailsState extends State<CurrentContracts> {
                         onPressed: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => const CurrentContractDetailFilling(),
+                              builder: (context) =>
+                                  const CurrentContractDetailFilling(),
                             ),
                           );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Color.fromARGB(255, 90, 161, 75),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 18, vertical: 10),
+                            horizontal: 18,
+                            vertical: 10,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),

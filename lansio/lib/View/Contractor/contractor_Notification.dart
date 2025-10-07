@@ -24,11 +24,31 @@ class ContractorNotification extends StatefulWidget {
 class _ContractorNotificationState extends State<ContractorNotification> {
   // Sample Data matching the sketch
   final List<NotificationItem> _notifications = [
-    NotificationItem(title: 'New Service Request', time: '10 min ago', isRead: false),
-    NotificationItem(title: 'Payment Confirmation', time: '1 hour ago', isRead: true),
-    NotificationItem(title: 'Feedback Received', time: 'Yesterday', isRead: false),
-    NotificationItem(title: 'Job Accepted/Rejected', time: '2 days ago', isRead: true),
-    NotificationItem(title: 'Contract Update', time: '3 days ago', isRead: false),
+    NotificationItem(
+      title: 'New Service Request',
+      time: '10 min ago',
+      isRead: false,
+    ),
+    NotificationItem(
+      title: 'Payment Confirmation',
+      time: '1 hour ago',
+      isRead: true,
+    ),
+    NotificationItem(
+      title: 'Feedback Received',
+      time: 'Yesterday',
+      isRead: false,
+    ),
+    NotificationItem(
+      title: 'Job Accepted/Rejected',
+      time: '2 days ago',
+      isRead: true,
+    ),
+    NotificationItem(
+      title: 'Contract Update',
+      time: '3 days ago',
+      isRead: false,
+    ),
   ];
 
   // Function to remove the item from the list
@@ -56,7 +76,10 @@ class _ContractorNotificationState extends State<ContractorNotification> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notification', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Notification',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: Colors.white, // Assuming a clean, white background
         elevation: 1,
       ),
@@ -72,12 +95,13 @@ class _ContractorNotificationState extends State<ContractorNotification> {
               itemCount: _notifications.length,
               itemBuilder: (context, index) {
                 final item = _notifications[index];
-                
+
                 // --- Dismissible Widget for Swipe-to-Remove ---
                 return Dismissible(
-                  key: Key(item.title + item.time), // Unique key for Dismissible
+                  key: Key(
+                    item.title + item.time,
+                  ), // Unique key for Dismissible
                   direction: DismissDirection.startToEnd, // Only swipe right
-                  
                   // The background shown during the swipe
                   background: Container(
                     color: Colors.red.shade700,
@@ -85,7 +109,7 @@ class _ContractorNotificationState extends State<ContractorNotification> {
                     padding: const EdgeInsets.symmetric(horizontal: 20.0),
                     child: const Icon(Icons.delete, color: Colors.white),
                   ),
-                  
+
                   // Action when the item is dismissed
                   onDismissed: (direction) {
                     _removeNotification(index);
@@ -121,8 +145,10 @@ class NotificationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The visual style of the box around the text in your sketch
-    final Color borderColor = item.isRead ? Colors.grey.shade300 : Colors.green.shade700;
-    
+    final Color borderColor = item.isRead
+        ? Colors.grey.shade300
+        : Colors.green.shade700;
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       decoration: BoxDecoration(
@@ -157,17 +183,14 @@ class NotificationCard extends StatelessWidget {
               ),
             ),
           ),
-          
+
           // --- Time and Checkbox (Corner Elements) ---
           Row(
             children: [
               // Time in the corner
               Text(
                 item.time,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
               const SizedBox(width: 8),
               // Checkbox

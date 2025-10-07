@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lansio/View/edit_Contractor_Profile.dart';
+import 'package:lansio/View/Contractor/Contractor_Profile.dart';
 import 'package:flutter/material.dart';
+//import 'package:lansio/View/Cotractor/edit_Contractor_Profile.dart';
+import 'package:lansio/View/Contractor/Edit_Contractor_Profile.dart';
 
 
 // --- Profile Data Model ---
