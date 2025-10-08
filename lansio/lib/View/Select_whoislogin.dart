@@ -153,7 +153,7 @@ import 'package:google_fonts/google_fonts.dart';
 void main() => runApp(const MyApp());
 
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +177,7 @@ class AccountType {
 }
 
 class AccountTypePage extends StatefulWidget {
-  const AccountTypePage({Key? key}) : super(key: key);
+  const AccountTypePage({super.key});
 
   @override
   State<AccountTypePage> createState() => _AccountTypePageState();

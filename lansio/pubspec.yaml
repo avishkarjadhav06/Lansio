@@ -26,11 +26,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-   - Assets/images/homepage.jpg
-   - Assets/images/loginbg.jpeg
-   - Assets/images/onboard1.png
-   - Assets/images/onboarding2.webp
-   - Assets/images/onboarding3.png
-   - Assets/signupbackground.png
-
-  
+   - assets/loginbg.jpg
+   - assets/onboarding1.png
+   - assets/onboarding2.webp
+   - assets/onboarding3.png
+   - assets/homepg.jpg

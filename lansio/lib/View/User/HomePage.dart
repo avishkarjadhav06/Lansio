@@ -47,7 +47,7 @@ class _HomepageState extends State<Homepage> {
                     topRight: Radius.circular(20),
                   ),
                   image: DecorationImage(
-                    image: AssetImage("Assets/images/homepage.jpg"),
+                    image: AssetImage("assets/homepg.jpg"),
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -143,7 +143,7 @@ class _HomepageState extends State<Homepage> {
                               borderRadius: BorderRadius.circular(12),
                               image: const DecorationImage(
                                 image: AssetImage(
-                                  "Assets/images/homepage.jpg",
+                                  "assets/homepg.jpg",
                                 ), // replace with your project image
                                 fit: BoxFit.cover,
                               ),

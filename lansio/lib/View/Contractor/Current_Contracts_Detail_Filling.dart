@@ -20,12 +20,10 @@ class _ContractProgressPageState extends State<CurrentContractDetailFilling> {
   Future<void> pickImages() async {
     final ImagePicker picker = ImagePicker();
     final List<XFile> pickedFiles = await picker.pickMultiImage();
-    if (pickedFiles != null) {
-      setState(() {
-        uploadedImages = pickedFiles.map((file) => File(file.path)).toList();
-      });
+    setState(() {
+      uploadedImages = pickedFiles.map((file) => File(file.path)).toList();
+    });
     }
-  }
 
   @override
   Widget build(BuildContext context) {

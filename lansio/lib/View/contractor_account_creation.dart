@@ -367,7 +367,7 @@ class _ContractorProfilePageState extends State<ContractorProfilePage>
   }
 
   Future<void> _pickPortfolioImages() async {
-    final List<XFile>? pickedFiles = await _picker.pickMultiImage();
+    final List<XFile> pickedFiles = await _picker.pickMultiImage();
     if (pickedFiles != null) setState(() => portfolioImages.addAll(pickedFiles.map((e) => File(e.path))));
   }
 
@@ -501,8 +501,11 @@ class _ContractorProfilePageState extends State<ContractorProfilePage>
                             elevation: 2,
                             onSelected: (bool value) {
                               setState(() {
-                                if (value) selectedServices.add(service);
-                                else selectedServices.remove(service);
+                                if (value) {
+                                  selectedServices.add(service);
+                                } else {
+                                  selectedServices.remove(service);
+                                }
                               });
                             },
                           );
@@ -580,8 +583,11 @@ class _ContractorProfilePageState extends State<ContractorProfilePage>
                             selectedColor: Colors.green.shade300,
                             onSelected: (val) {
                               setState(() {
-                                if (val) selectedDays.add(day);
-                                else selectedDays.remove(day);
+                                if (val) {
+                                  selectedDays.add(day);
+                                } else {
+                                  selectedDays.remove(day);
+                                }
                               });
                             },
                           );

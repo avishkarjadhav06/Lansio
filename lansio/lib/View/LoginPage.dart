@@ -27,8 +27,9 @@ class _LoginscreenState extends State<Loginpage> {
     showDialog(
       context: context,
       builder: (context) {
-        TextEditingController emailResetController =
-            TextEditingController(text: emailController.text);
+        TextEditingController emailResetController = TextEditingController(
+          text: emailController.text,
+        );
         return AlertDialog(
           title: const Text("Reset Password"),
           content: TextField(
@@ -47,7 +48,8 @@ class _LoginscreenState extends State<Loginpage> {
                 if (emailResetController.text.trim().isNotEmpty) {
                   try {
                     await _firebaseAuthobj.sendPasswordResetEmail(
-                        email: emailResetController.text.trim());
+                      email: emailResetController.text.trim(),
+                    );
                     Navigator.of(context).pop();
                     Snackbarscreen().showCustomSnackBar(
                       context,
@@ -87,7 +89,7 @@ class _LoginscreenState extends State<Loginpage> {
         children: [
           // Background image
           SizedBox.expand(
-            child: Image.asset("Assets/images/loginbg.jpeg", fit: BoxFit.cover),
+            child: Image.asset("assets/loginbg.jpg", fit: BoxFit.cover),
           ),
 
           // Main content with blur and login form
@@ -103,9 +105,7 @@ class _LoginscreenState extends State<Loginpage> {
                       ignoring: true,
                       child: BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                        child: Container(
-                          color: Colors.white.withOpacity(0.1),
-                        ),
+                        child: Container(color: Colors.white.withOpacity(0.1)),
                       ),
                     ),
 
@@ -189,12 +189,12 @@ class _LoginscreenState extends State<Loginpage> {
                                 if (emailController.text.trim().isNotEmpty &&
                                     passController.text.trim().isNotEmpty) {
                                   try {
-                                    UserCredential userCredential =
-                                        await _firebaseAuthobj
-                                            .signInWithEmailAndPassword(
-                                      email: emailController.text.trim(),
-                                      password: passController.text.trim(),
-                                    );
+                                    UserCredential
+                                    userCredential = await _firebaseAuthobj
+                                        .signInWithEmailAndPassword(
+                                          email: emailController.text.trim(),
+                                          password: passController.text.trim(),
+                                        );
                                     log("UserCredential: $userCredential");
 
                                     Map<String, dynamic> data = {
@@ -215,8 +215,9 @@ class _LoginscreenState extends State<Loginpage> {
 
                                     Navigator.of(context).pushReplacement(
                                       MaterialPageRoute(
-                                          builder: (context) =>
-                                              const BottomNavBar()),
+                                        builder: (context) =>
+                                            const BottomNavBar(),
+                                      ),
                                     );
                                   } on FirebaseAuthException catch (error) {
                                     Snackbarscreen().showCustomSnackBar(
@@ -234,8 +235,12 @@ class _LoginscreenState extends State<Loginpage> {
                                 }
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor:
-                                    const Color.fromARGB(255, 99, 250, 107),
+                                backgroundColor: const Color.fromARGB(
+                                  255,
+                                  99,
+                                  250,
+                                  107,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(30),
                                 ),
@@ -255,8 +260,10 @@ class _LoginscreenState extends State<Loginpage> {
                             width: double.infinity,
                             child: OutlinedButton.icon(
                               onPressed: () {},
-                              icon: const Icon(Icons.phone,
-                                  color: Colors.green),
+                              icon: const Icon(
+                                Icons.phone,
+                                color: Colors.green,
+                              ),
                               label: const Text(
                                 "Continue with Phone Number",
                                 style: TextStyle(
@@ -270,8 +277,9 @@ class _LoginscreenState extends State<Loginpage> {
                                   borderRadius: BorderRadius.circular(30),
                                 ),
                                 side: const BorderSide(color: Colors.green),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
                               ),
                             ),
                           ),
