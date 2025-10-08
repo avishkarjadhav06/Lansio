@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:lansio/Controller/LoginPageController.dart';
 import 'package:lansio/View/BottomNavBar.dart';
-import 'package:lansio/View/HomePage.dart';
+import 'package:lansio/View/user/HomePage.dart';
 import 'package:lansio/View/LoginPage.dart';
 
 class Splashscreen extends StatefulWidget {
