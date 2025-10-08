@@ -143,6 +143,7 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
             const SnackBar(content: Text('Add New Post Pressed!')),
           );
         },
+        
         icon: const Icon(Icons.add_a_photo_outlined),
         label: const Text('Add Post'),
         backgroundColor: const Color.fromARGB(255, 122, 115, 225), // A nice blue shade

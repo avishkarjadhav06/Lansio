@@ -8,6 +8,8 @@ import "package:lansio/View/User/ExplorePage.dart";
 import "package:lansio/View/SignUPPage.dart";
 import "package:lansio/View/SplashScreen.dart";
 import "package:lansio/View/User/User_ProfilePage.dart";
+import "package:lansio/View/Worker/Worker_Notification.dart";
+import "package:lansio/View/Worker/Worker_ProfilePage.dart";
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +30,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(home: UserProfilepage(), debugShowCheckedModeBanner: false);
+    return MaterialApp(home: WorkerProfileScreen(), debugShowCheckedModeBanner: false);
   }
 }
