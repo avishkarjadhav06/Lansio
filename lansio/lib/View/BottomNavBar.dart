@@ -1,11 +1,11 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:lansio/View/ChatPage.dart';
-import 'package:lansio/View/ExplorePage.dart';
-import 'package:lansio/View/HomePage.dart';
+import 'package:lansio/View/User/ChatPage.dart';
+import 'package:lansio/View/User/ExplorePage.dart';
+import 'package:lansio/View/User/HomePage.dart';
 import 'package:lansio/View/Menu_Drawer.dart';
-import 'package:lansio/View/ProfilePage.dart';
+import 'package:lansio/View/User/ProfilePage.dart';
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});
@@ -45,7 +45,7 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
         ),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
-          backgroundColor: Color.fromARGB(255, 190, 241, 163),
+          backgroundColor: const Color.fromARGB(255, 185, 250, 187),
           currentIndex: currentSelectedIndex,
           selectedItemColor: const Color.fromARGB(255, 1, 99, 4),
           unselectedItemColor: const Color.fromARGB(255, 131, 131, 131),
