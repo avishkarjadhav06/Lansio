@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 //import 'package:lansio/View/Cotractor/edit_Contractor_Profile.dart';
 import 'package:lansio/View/Contractor/Edit_Contractor_Profile.dart';
 
-
 // --- Profile Data Model ---
 class ContractorProfile {
   final String name;
@@ -44,7 +43,8 @@ class ContractorProfileScreen extends StatefulWidget {
   const ContractorProfileScreen({super.key});
 
   @override
-  State<ContractorProfileScreen> createState() => _ContractorProfileScreenState();
+  State<ContractorProfileScreen> createState() =>
+      _ContractorProfileScreenState();
 }
 
 class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
@@ -54,7 +54,7 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
     location: "San Francisco, CA",
     rating: 4.8,
     bio:
-        "Dedicated master carpenter and general contractor with 15 years of experience in residential remodels and custom furniture. My focus is on quality craftsmanship and transparent communication. Let's build something amazing together!",
+        "Dedicated master carpenter and general contractor with 15 years of experience in  Let's build something amazing together!",
     postUrls: [
       'https://placehold.co/600x400/007AFF/ffffff?text=Project+A',
       'https://placehold.co/400x600/34C759/ffffff?text=Video+Tour',
@@ -71,7 +71,9 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
       // You would typically save this to a database here
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Profile updated successfully to: ${_profileData.name}'),
+          content: Text(
+            'Profile updated successfully to: ${_profileData.name}',
+          ),
         ),
       );
     });
@@ -80,29 +82,8 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color.fromARGB(255, 233, 234, 232),
-      appBar: AppBar(
-        title: const Text(
-          'Contractor Profile',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: Colors.white,
-        elevation: 1,
-        actions: [
-          // Corner Edit Option - Navigates to EditProfileScreen
-          IconButton(
-            icon: const Icon(Icons.edit_outlined, color: Colors.blueGrey),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => EditContractorProfile(),
-                ),
-              );
-            },
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
+      backgroundColor: const Color.fromARGB(255, 233, 234, 232),
+
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -145,7 +126,12 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
         },
         icon: const Icon(Icons.add_a_photo_outlined),
         label: const Text('Add Post'),
-        backgroundColor: const Color.fromARGB(255, 122, 115, 225), // A nice blue shade
+        backgroundColor: const Color.fromARGB(
+          255,
+          122,
+          115,
+          225,
+        ), // A nice blue shade
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
@@ -158,11 +144,9 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
     // Defines the height of the cover image and the profile picture radius
     const double coverHeight = 180.0;
     const double profilePictureRadius = 50.0;
-    
+
     // The Stack height is set to cover height + profile picture radius.
-    // This places the profile picture such that its center is exactly on the bottom edge of the cover,
-    // giving a clean 50% overlap of the profile circle (which is roughly 30% of the cover's height).
-    const double stackHeight = coverHeight + profilePictureRadius; 
+    const double stackHeight = coverHeight + profilePictureRadius;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -170,7 +154,8 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
         SizedBox(
           height: stackHeight, // Height for the Stack (Cover + Overlap)
           child: Stack(
-            clipBehavior: Clip.none, // Allows the picture to draw outside the cover's bounds
+            clipBehavior: Clip
+                .none, // Allows the picture to draw outside the cover's bounds
             children: [
               // 1. Cover Page (Background)
               Container(
@@ -194,9 +179,6 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
                   ],
                 ),
                 child: Container(
-                  // Animation Recommendation: A subtle **Parallax Scroll** effect would be ideal here,
-                  // achieved by using a CustomScrollView/SliverAppBar instead of SingleChildScrollView.
-                  // For now, a subtle gradient overlay is used for visual depth.
                   decoration: BoxDecoration(
                     borderRadius: const BorderRadius.only(
                       bottomLeft: Radius.circular(20),
@@ -207,40 +189,99 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.black.withOpacity(0.0),
-                        Colors.black.withOpacity(0.2)
+                        Colors.black.withOpacity(0.2),
                       ],
                     ),
                   ),
                 ),
               ),
 
-              // 2. Profile Picture (Positioned for overlap)
+              // 2. Profile Picture and Edit Button (Positioned for overlap)
               Positioned(
-                bottom: 0, // Aligns the center of the profile picture to the bottom edge of the cover
+                bottom: 0,
                 left: 0,
                 right: 0,
                 child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(4.0), // Creates a subtle white border/ring
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Theme.of(context).scaffoldBackgroundColor, // Uses screen background color for the border
-                    ),
-                    child: CircleAvatar(
-                      radius: profilePictureRadius,
-                      backgroundColor: Colors.grey.shade200,
-                      backgroundImage: AssetImage("assets/Aadesh.jpg"),
-                    ),
+                  child: Stack(
+                    clipBehavior: Clip
+                        .none, // Allows edit icon to be precisely positioned
+                    children: [
+                      // Profile Picture with white border/ring
+                      Container(
+                        padding: const EdgeInsets.all(4.0),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Theme.of(context).scaffoldBackgroundColor,
+                        ),
+                        child: CircleAvatar(
+                          radius: profilePictureRadius,
+                          backgroundColor: Colors.grey.shade200,
+                          backgroundImage: const AssetImage(
+                            "assets/Aadesh.jpg",
+                          ),
+                        ),
+                      ),
+
+                      // Edit Icon Button
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: GestureDetector(
+                          onTap: () {
+                            // TODO: Implement image selection logic
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Edit Profile Picture Pressed!'),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color.fromARGB(
+                                255,
+                                122,
+                                115,
+                                225,
+                              ), // Primary color for button
+                              border: Border.all(
+                                color: Theme.of(
+                                  context,
+                                ).scaffoldBackgroundColor,
+                                width:
+                                    3, // Matches the profile picture border width
+                              ),
+                            ),
+                            child: GestureDetector(
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) {
+                                      return EditContractorProfile();
+                                    },
+                                  ),
+                                );
+                              },
+                              child: const Icon(
+                                Icons.edit,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ],
           ),
         ),
-        
+
         // --- Name, Location, Rating ---
-        // Space below the profile picture to start the text
-        const SizedBox(height: 16), 
+        const SizedBox(height: 16),
 
         // Name
         Text(
@@ -262,10 +303,7 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
             const SizedBox(width: 4),
             Text(
               _profileData.location,
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.blueGrey.shade700,
-              ),
+              style: TextStyle(fontSize: 16, color: Colors.blueGrey.shade700),
             ),
             const SizedBox(width: 16),
 
@@ -294,7 +332,7 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'About Us (The Contractor)',
+            'About Us ',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -348,7 +386,9 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
                 ),
               ),
               // Optional: Display a video icon in the corner
-              child: index % 2 == 1 // Simple logic to show some are 'videos'
+              child:
+                  index % 2 ==
+                      1 // Simple logic to show some are 'videos'
                   ? const Align(
                       alignment: Alignment.bottomRight,
                       child: Padding(
@@ -357,9 +397,7 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
                           Icons.videocam,
                           color: Colors.white,
                           size: 24,
-                          shadows: [
-                            Shadow(color: Colors.black, blurRadius: 4)
-                          ],
+                          shadows: [Shadow(color: Colors.black, blurRadius: 4)],
                         ),
                       ),
                     )

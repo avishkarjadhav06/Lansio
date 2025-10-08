@@ -88,11 +88,11 @@ class _ClientRequestScreenState extends State<ClientRequestScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Client Requests', style: TextStyle(color: Colors.white)),
-        backgroundColor: Color(0xFF4C8A4C), // Assuming a green theme
-        iconTheme: IconThemeData(color: Colors.white),
-      ),
+      // appBar: AppBar(
+      //   title: const Text('Client Requests', style: TextStyle(color: Colors.white)),
+      //   backgroundColor: Color(0xFF4C8A4C), // Assuming a green theme
+      //   iconTheme: IconThemeData(color: Colors.white),
+      // ),
       backgroundColor: Color(0xFFF5F5E9), // Light background color
       body: _requests.isEmpty
           ? const Center(

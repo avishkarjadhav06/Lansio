@@ -30,10 +30,32 @@ class _ContractProgressPageState extends State<CurrentContractDetailFilling> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Contract Details"),
-        backgroundColor: Color.fromARGB(255, 90, 161, 75),
-      ),
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(40),
+        child: ClipRRect(
+          borderRadius: BorderRadiusGeometry.circular(20),
+          child: AppBar(
+            centerTitle: true,
+            title: Text("Update Details",style: TextStyle(fontWeight: FontWeight.w600,color: Color.fromARGB(255, 255, 255, 255)),),
+            // 1. Set the background color to transparent
+            backgroundColor: Colors.transparent,
+            // 2. Remove the shadow (elevation)
+            elevation: 0,
+
+            // 3. Use the flexibleSpace property for the gradient
+            flexibleSpace: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[
+                    Color.fromARGB(255, 90, 161, 75), // A light green
+                    Color.fromARGB(255, 70, 227, 78), // A darker green
+                  ],
+                ),
+              ),
+            ),
+          ),),),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -107,7 +129,7 @@ class _ContractProgressPageState extends State<CurrentContractDetailFilling> {
               value: progressValue,
               min: 0,
               max: 100,
-              activeColor: Color.fromARGB(255, 90, 161, 75),
+              activeColor: Color.fromARGB(255, 190, 241, 163),
               label: "${progressValue.toInt()}%",
               divisions: 100,
               onChanged: (value) {
@@ -127,7 +149,7 @@ class _ContractProgressPageState extends State<CurrentContractDetailFilling> {
                   icon: const Icon(Icons.upload_file),
                   label: const Text("Upload"),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color.fromARGB(255, 90, 161, 75),
+                    backgroundColor: Color.fromARGB(255, 190, 241, 163),
                     foregroundColor: Colors.white,
                   ),
                 ),
@@ -164,7 +186,7 @@ class _ContractProgressPageState extends State<CurrentContractDetailFilling> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Color.fromARGB(255, 90, 161, 75,),
+                  backgroundColor:Color.fromARGB(255, 190, 241, 163),
                   padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),

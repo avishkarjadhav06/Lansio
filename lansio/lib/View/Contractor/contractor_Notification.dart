@@ -75,14 +75,7 @@ class _ContractorNotificationState extends State<ContractorNotification> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Notification',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: Colors.white, // Assuming a clean, white background
-        elevation: 1,
-      ),
+      
       backgroundColor: Colors.grey.shade50, // Light background for contrast
       body: _notifications.isEmpty
           ? const Center(
