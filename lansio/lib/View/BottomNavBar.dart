@@ -1,11 +1,11 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:lansio/View/ChatPage.dart';
-import 'package:lansio/View/ExplorePage.dart';
-import 'package:lansio/View/HomePage.dart';
+import 'package:lansio/View/User/ChatPage.dart';
+import 'package:lansio/View/User/ExplorePage.dart';
+import 'package:lansio/View/User/HomePage.dart';
 import 'package:lansio/View/Menu_Drawer.dart';
-import 'package:lansio/View/ProfilePage.dart';
+import 'package:lansio/View/User/User_ProfilePage.dart';
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});
@@ -23,7 +23,7 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(40),
         child: ClipRRect(
-          borderRadius: BorderRadiusGeometry.circular(20),
+          borderRadius: BorderRadius.circular(20),
           child: AppBar(
             // 1. Set the background color to transparent
             backgroundColor: Colors.transparent,
@@ -37,8 +37,9 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: <Color>[
-                    Color.fromARGB(90, 195, 240, 195), // A light green
-                    Color.fromARGB(255, 158, 248, 163), // A darker green
+                    Color.fromARGB(255, 178, 202, 118), // A light green
+                     Color.fromARGB(255, 70, 124, 70),
+                      // A darker green
                   ],
                 ),
               ),
@@ -48,10 +49,10 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
       ),
       body: pages(currentSelectedIndex),
       bottomNavigationBar: ClipRRect(
-        borderRadius: BorderRadiusGeometry.circular(30),
+        borderRadius: BorderRadius.circular(30),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
-          backgroundColor: Color.fromARGB(255, 190, 241, 163),
+          backgroundColor: Colors.green.shade200,
           currentIndex: currentSelectedIndex,
           selectedItemColor: const Color.fromARGB(255, 1, 99, 4),
           unselectedItemColor: const Color.fromARGB(255, 131, 131, 131),
@@ -95,7 +96,7 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
         return ChatPage();
 
       case 3:
-        return Profilepage();
+        return UserProfilepage();
 
       default:
         return Container();

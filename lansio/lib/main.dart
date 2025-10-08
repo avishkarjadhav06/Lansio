@@ -1,8 +1,8 @@
-import "package:firebase_core/firebase_core.dart";
+
+// import "package:firebase_core/firebase_core.dart";
+import 'package:firebase_core/firebase_core.dart';
 import "package:flutter/material.dart";
 import "package:lansio/View/Contractor/Contractor_Bottom_Navigation.dart";
-import "package:lansio/View/SplashScreen.dart";
-import 'package:lansio/View/Contractor/Current_Contracts.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +14,7 @@ void main() async {
       projectId: "lansio-c0991",
     ),
   );
+
   runApp(const MyApp());
 }
 

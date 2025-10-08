@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.8.1
+ sdk: ">=3.8.0 <4.0.0"
 
 dependencies:
   flutter:
@@ -14,8 +14,10 @@ dependencies:
   shared_preferences: ^2.5.3
   firebase_core: ^3.15.2
   google_fonts: ^6.3.2
-  image_picker: ^1.2.0  
-
+  # image_picker: ^1.2.0  
+  image_picker: ^1.2.0
+  intl: ^0.20.2
+  font_awesome_flutter: ^10.9.1
 
 dev_dependencies:
   flutter_test:
@@ -24,5 +26,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/signupbackground.png
+    - assets/userprofile.jpeg
 
   

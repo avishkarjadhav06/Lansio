@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lansio/View/Contractor/Contractor_Profile.dart';
-import 'package:flutter/material.dart';
 //import 'package:lansio/View/Cotractor/edit_Contractor_Profile.dart';
 import 'package:lansio/View/Contractor/Edit_Contractor_Profile.dart';
 
@@ -124,6 +122,7 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
             const SnackBar(content: Text('Add New Post Pressed!')),
           );
         },
+        
         icon: const Icon(Icons.add_a_photo_outlined),
         label: const Text('Add Post'),
         backgroundColor: const Color.fromARGB(

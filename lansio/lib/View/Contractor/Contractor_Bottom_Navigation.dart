@@ -1,15 +1,15 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:lansio/View/ChatPage.dart';
+//import 'package:lansio/View/ChatPage.dart';
 import 'package:lansio/View/Contractor/Contractor_Profile.dart';
 import 'package:lansio/View/Contractor/Contractor_Request_Page.dart';
 import 'package:lansio/View/Contractor/Current_Contracts.dart';
 import 'package:lansio/View/Contractor/contractor_Notification.dart';
-import 'package:lansio/View/ExplorePage.dart';
-import 'package:lansio/View/HomePage.dart';
+//import 'package:lansio/View/ExplorePage.dart';
+//import 'package:lansio/View/HomePage.dart';
 import 'package:lansio/View/Menu_Drawer.dart';
-import 'package:lansio/View/ProfilePage.dart';
+//import 'package:lansio/View/ProfilePage.dart';
 
 class ContractorBottomNavigation extends StatefulWidget {
   const ContractorBottomNavigation({super.key});
