@@ -10,10 +10,44 @@ class Homepage extends StatefulWidget {
 }
 
 class _HomepageState extends State<Homepage> {
+  // Sample contractor posts (newest first)
+  final List<Map<String, dynamic>> contractorPosts = [
+    {
+      "name": "Arjun Patel",
+      "profile": "assets/profile1.jpg",
+      "description": "Modern garden landscape design completed today 🌿✨",
+      "media": [
+        "assets/project1.jpg",
+        "assets/project2.jpg",
+        "assets/project3.jpg",
+      ],
+      "isSaved": false,
+    },
+    {
+      "name": "Riya Builders",
+      "profile": "assets/profile2.jpg",
+      "description": "New villa construction started 🏠",
+      "media": ["assets/construction1.jpg", "assets/construction2.jpg"],
+      "isSaved": false,
+    },
+    {
+      "name": "GreenLand Landscaping",
+      "profile": "assets/profile3.jpg",
+      "description": "Vertical garden project completed successfully! 🌱💧",
+      "media": [
+        "assets/vertical1.jpg",
+        "assets/vertical2.jpg",
+        "assets/vertical3.jpg",
+        "assets/vertical4.jpg",
+      ],
+      "isSaved": false,
+    },
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFECF2EC),
+      backgroundColor: const Color(0xFFECF2EC),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -21,7 +55,7 @@ class _HomepageState extends State<Homepage> {
             children: [
               // Search Bar
               Padding(
-                padding: EdgeInsets.all(12.0),
+                padding: const EdgeInsets.all(12.0),
                 child: TextField(
                   decoration: InputDecoration(
                     fillColor: Colors.white,
@@ -31,7 +65,7 @@ class _HomepageState extends State<Homepage> {
                       borderSide: BorderSide.none,
                     ),
                     hintText: "Search services, contractors, or workers...",
-                    prefixIcon: Icon(Icons.search),
+                    prefixIcon: const Icon(Icons.search),
                   ),
                 ),
               ),
@@ -40,12 +74,7 @@ class _HomepageState extends State<Homepage> {
               Container(
                 height: 300,
                 width: double.infinity,
-
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    topRight: Radius.circular(20),
-                  ),
+                decoration: const BoxDecoration(
                   image: DecorationImage(
                     image: AssetImage("assets/homepg.jpg"),
                     fit: BoxFit.cover,
@@ -53,12 +82,8 @@ class _HomepageState extends State<Homepage> {
                 ),
                 child: Container(
                   alignment: Alignment.center,
-                  padding: EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    // color: Colors.black.withOpacity(0.4),
-                  ),
-                  child: Text(
+                  color: Colors.black.withOpacity(0.3),
+                  child: const Text(
                     "Connect, Create,\nGrow your space",
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -70,28 +95,28 @@ class _HomepageState extends State<Homepage> {
                 ),
               ),
 
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
 
               // Action Buttons
               Padding(
-                padding: EdgeInsets.all(10),
+                padding: const EdgeInsets.all(10),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildActionCard(
                       Icons.nature,
                       "Find\nContractors",
-                      const Color.fromARGB(255, 192, 231, 193),
+                      Colors.white,
                     ),
                     _buildActionCard(
                       Icons.construction,
                       "Hire\nWorkers",
-                      const Color.fromARGB(255, 219, 209, 209),
+                      Colors.white,
                     ),
                     _buildActionCard(
                       Icons.post_add,
                       "Post\nYour Project",
-                      Colors.white,
+                      const Color.fromARGB(255, 228, 235, 228),
                     ),
                   ],
                 ),
@@ -99,11 +124,11 @@ class _HomepageState extends State<Homepage> {
 
               const SizedBox(height: 20),
 
-              // Latest Projects Title
+              // Latest Posts Title
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: Text(
-                  "Latest Projects / Job Requests",
+                  "🛠 Recent Projects",
                   style: TextStyle(
                     color: Colors.green.shade800,
                     fontSize: 20,
@@ -114,85 +139,16 @@ class _HomepageState extends State<Homepage> {
 
               const SizedBox(height: 10),
 
-              // Project Cards
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                child: Column(
-                  children: List.generate(6, (index) {
-                    return Container(
-                      margin: const EdgeInsets.symmetric(vertical: 8),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          // Image thumbnail
-                          Container(
-                            width: 80,
-                            height: 80,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              image: const DecorationImage(
-                                image: AssetImage(
-                                  "assets/homepg.jpg",
-                                ), // replace with your project image
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          // Details
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: const [
-                                Text(
-                                  "Garden Design",
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                SizedBox(height: 4),
-                                Text(
-                                  "Pending",
-                                  style: TextStyle(color: Colors.grey),
-                                ),
-                                SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.location_on,
-                                      color: Colors.green,
-                                      size: 18,
-                                    ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      "Dublin, CA",
-                                      style: TextStyle(color: Colors.black54),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-                ),
+              // Contractor Feed
+              ListView.builder(
+                physics: const NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                itemCount: contractorPosts.length,
+                itemBuilder: (context, index) {
+                  final post = contractorPosts[index];
+                  return _buildPostCard(post, index);
+                },
               ),
-
-              const SizedBox(height: 20),
             ],
           ),
         ),
@@ -200,7 +156,7 @@ class _HomepageState extends State<Homepage> {
     );
   }
 
-  // Inline action card builder
+  // Action Card Widget
   Widget _buildActionCard(IconData icon, String title, Color color) {
     return Container(
       width: 105,
@@ -208,6 +164,13 @@ class _HomepageState extends State<Homepage> {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 6,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -220,6 +183,82 @@ class _HomepageState extends State<Homepage> {
             style: const TextStyle(
               color: Colors.black87,
               fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Post Card Widget (With Save Icon)
+  Widget _buildPostCard(Map<String, dynamic> post, int index) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Contractor Info + Save Icon
+          ListTile(
+            leading: CircleAvatar(backgroundImage: AssetImage(post["profile"])),
+            title: Text(
+              post["name"],
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            trailing: IconButton(
+              icon: Icon(
+                post["isSaved"]
+                    ? Icons.bookmark
+                    : Icons.bookmark_border_outlined,
+                color: post["isSaved"] ? Colors.green : Colors.grey[700],
+              ),
+              onPressed: () {
+                setState(() {
+                  post["isSaved"] = !post["isSaved"];
+                });
+              },
+            ),
+          ),
+
+          // Scrollable Media
+          SizedBox(
+            height: 250,
+            child: PageView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: post["media"].length,
+              itemBuilder: (context, i) {
+                final mediaPath = post["media"][i];
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.asset(
+                    mediaPath,
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                  ),
+                );
+              },
+            ),
+          ),
+
+          // Description
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Text(
+              post["description"],
+              style: const TextStyle(fontSize: 15, color: Colors.black87),
             ),
           ),
         ],

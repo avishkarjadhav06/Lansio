@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:lansio/View/User/HomePage.dart';
-import 'package:lansio/View/Menu_Drawer.dart';
 import 'package:lansio/View/User/User_Chat_Page.dart';
 import 'package:lansio/View/User/User_Explore_Page.dart';
 import 'package:lansio/View/User/User_Profile_Page.dart';
@@ -19,7 +18,7 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: MenuDrawer(),
+     // drawer: MenuDrawer(),
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(40),
         child: AppBar(
