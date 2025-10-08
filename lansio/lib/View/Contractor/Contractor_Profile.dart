@@ -1,0 +1,373 @@
+import 'package:flutter/material.dart';
+import 'package:lansio/View/Contractor/Contractor_Profile.dart';
+import 'package:flutter/material.dart';
+//import 'package:lansio/View/Cotractor/edit_Contractor_Profile.dart';
+import 'package:lansio/View/Contractor/Edit_Contractor_Profile.dart';
+
+
+// --- Profile Data Model ---
+class ContractorProfile {
+  final String name;
+  final String location;
+  final double rating;
+  final String bio;
+  final List<String> postUrls; // Placeholder for image/video paths
+
+  const ContractorProfile({
+    required this.name,
+    required this.location,
+    required this.rating,
+    required this.bio,
+    required this.postUrls,
+  });
+
+  // A helper method for creating an editable copy (used for forms)
+  ContractorProfile copyWith({
+    String? name,
+    String? location,
+    double? rating,
+    String? bio,
+    List<String>? postUrls,
+  }) {
+    return ContractorProfile(
+      name: name ?? this.name,
+      location: location ?? this.location,
+      rating: rating ?? this.rating,
+      bio: bio ?? this.bio,
+      postUrls: postUrls ?? this.postUrls,
+    );
+  }
+}
+
+// --- The Main Profile Screen Widget (Stateful to allow updates) ---
+class ContractorProfileScreen extends StatefulWidget {
+  const ContractorProfileScreen({super.key});
+
+  @override
+  State<ContractorProfileScreen> createState() => _ContractorProfileScreenState();
+}
+
+class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
+  // Mutable state for the profile data
+  ContractorProfile _profileData = const ContractorProfile(
+    name: "Alex 'The Builder' Johnson",
+    location: "San Francisco, CA",
+    rating: 4.8,
+    bio:
+        "Dedicated master carpenter and general contractor with 15 years of experience in residential remodels and custom furniture. My focus is on quality craftsmanship and transparent communication. Let's build something amazing together!",
+    postUrls: [
+      'https://placehold.co/600x400/007AFF/ffffff?text=Project+A',
+      'https://placehold.co/400x600/34C759/ffffff?text=Video+Tour',
+      'https://placehold.co/600x600/FF9500/ffffff?text=Finished+Work',
+      'https://placehold.co/600x400/FF3B30/ffffff?text=Design+Sketch',
+      'https://placehold.co/400x600/5856D6/ffffff?text=Before+%26+After',
+      'https://placehold.co/600x600/AF52DE/ffffff?text=Client+Review',
+    ],
+  );
+
+  void _updateProfile(ContractorProfile updatedProfile) {
+    setState(() {
+      _profileData = updatedProfile;
+      // You would typically save this to a database here
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Profile updated successfully to: ${_profileData.name}'),
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Color.fromARGB(255, 233, 234, 232),
+      appBar: AppBar(
+        title: const Text(
+          'Contractor Profile',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: Colors.white,
+        elevation: 1,
+        actions: [
+          // Corner Edit Option - Navigates to EditProfileScreen
+          IconButton(
+            icon: const Icon(Icons.edit_outlined, color: Colors.blueGrey),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => EditContractorProfile(),
+                ),
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            // --- Profile Picture and Info Header (with Cover) ---
+            _buildProfileHeader(context), // This widget now includes the cover
+
+            const Divider(height: 20, thickness: 1, indent: 20, endIndent: 20),
+
+            // --- About Us Section ---
+            _buildAboutUsSection(),
+
+            const Divider(height: 20, thickness: 1, indent: 20, endIndent: 20),
+
+            // --- Posts Section Label ---
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Recent Projects & Media',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+
+            // --- Posts Grid (Pictures and Videos) ---
+            _buildPostsGrid(context),
+            const SizedBox(height: 80), // Space for FAB
+          ],
+        ),
+      ),
+      // --- Floating Action Button for Add Post ---
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          // TODO: Implement navigation to a new post creation screen
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Add New Post Pressed!')),
+          );
+        },
+        icon: const Icon(Icons.add_a_photo_outlined),
+        label: const Text('Add Post'),
+        backgroundColor: const Color.fromARGB(255, 122, 115, 225), // A nice blue shade
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endContained,
+    );
+  }
+
+  // Uses Stack for Cover and Profile Picture Overlap
+  Widget _buildProfileHeader(BuildContext context) {
+    // Defines the height of the cover image and the profile picture radius
+    const double coverHeight = 180.0;
+    const double profilePictureRadius = 50.0;
+    
+    // The Stack height is set to cover height + profile picture radius.
+    // This places the profile picture such that its center is exactly on the bottom edge of the cover,
+    // giving a clean 50% overlap of the profile circle (which is roughly 30% of the cover's height).
+    const double stackHeight = coverHeight + profilePictureRadius; 
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          height: stackHeight, // Height for the Stack (Cover + Overlap)
+          child: Stack(
+            clipBehavior: Clip.none, // Allows the picture to draw outside the cover's bounds
+            children: [
+              // 1. Cover Page (Background)
+              Container(
+                height: coverHeight,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(20),
+                    bottomRight: Radius.circular(20),
+                  ),
+                  image: const DecorationImage(
+                    image: AssetImage("assets/coverimage.webp"),
+                    fit: BoxFit.cover,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Container(
+                  // Animation Recommendation: A subtle **Parallax Scroll** effect would be ideal here,
+                  // achieved by using a CustomScrollView/SliverAppBar instead of SingleChildScrollView.
+                  // For now, a subtle gradient overlay is used for visual depth.
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(20),
+                      bottomRight: Radius.circular(20),
+                    ),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withOpacity(0.0),
+                        Colors.black.withOpacity(0.2)
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // 2. Profile Picture (Positioned for overlap)
+              Positioned(
+                bottom: 0, // Aligns the center of the profile picture to the bottom edge of the cover
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(4.0), // Creates a subtle white border/ring
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Theme.of(context).scaffoldBackgroundColor, // Uses screen background color for the border
+                    ),
+                    child: CircleAvatar(
+                      radius: profilePictureRadius,
+                      backgroundColor: Colors.grey.shade200,
+                      backgroundImage: AssetImage("assets/Aadesh.jpg"),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        
+        // --- Name, Location, Rating ---
+        // Space below the profile picture to start the text
+        const SizedBox(height: 16), 
+
+        // Name
+        Text(
+          _profileData.name,
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF333333),
+          ),
+        ),
+        const SizedBox(height: 8),
+
+        // Location and Rating Star (alongside/below)
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Location
+            Icon(Icons.location_on, size: 18, color: Colors.blueGrey.shade400),
+            const SizedBox(width: 4),
+            Text(
+              _profileData.location,
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.blueGrey.shade700,
+              ),
+            ),
+            const SizedBox(width: 16),
+
+            // Rating Star
+            const Icon(Icons.star_rounded, color: Colors.amber, size: 20),
+            const SizedBox(width: 4),
+            Text(
+              '${_profileData.rating} Rating',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF333333),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24), // Final space before the divider
+      ],
+    );
+  }
+
+  Widget _buildAboutUsSection() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'About Us (The Contractor)',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.blueGrey.shade50,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              _profileData.bio, // Use _profileData
+              style: TextStyle(
+                fontSize: 16,
+                height: 1.4,
+                color: Colors.blueGrey.shade800,
+              ),
+              textAlign: TextAlign.justify,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPostsGrid(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: GridView.builder(
+        // IMPORTANT: Must be true when GridView is inside SingleChildScrollView
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3, // 3 items per row
+          crossAxisSpacing: 4.0,
+          mainAxisSpacing: 4.0,
+          childAspectRatio: 1.0,
+        ),
+        itemCount: _profileData.postUrls.length, // Use _profileData
+        itemBuilder: (context, index) {
+          final url = _profileData.postUrls[index];
+          // Use an AspectRatio to ensure items are square
+          return AspectRatio(
+            aspectRatio: 1.0,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: Colors.grey.shade200,
+                image: DecorationImage(
+                  image: NetworkImage(url),
+                  fit: BoxFit.cover,
+                ),
+              ),
+              // Optional: Display a video icon in the corner
+              child: index % 2 == 1 // Simple logic to show some are 'videos'
+                  ? const Align(
+                      alignment: Alignment.bottomRight,
+                      child: Padding(
+                        padding: EdgeInsets.all(4.0),
+                        child: Icon(
+                          Icons.videocam,
+                          color: Colors.white,
+                          size: 24,
+                          shadows: [
+                            Shadow(color: Colors.black, blurRadius: 4)
+                          ],
+                        ),
+                      ),
+                    )
+                  : null,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
