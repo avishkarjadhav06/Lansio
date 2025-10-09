@@ -16,7 +16,12 @@ dependencies:
   google_fonts: ^6.3.2
   image_picker: ^1.2.0  
   introduction_screen: ^4.0.0
-
+  font_awesome_flutter: ^10.9.1
+  cloud_firestore: ^5.6.12
+  permission_handler: ^12.0.1
+  flutter_sound: ^9.28.0
+  file_picker: ^10.3.3
+ 
 
 dev_dependencies:
   flutter_test:
@@ -26,11 +31,17 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-   - Assets/images/homepage.jpg
-   - Assets/images/loginbg.jpeg
-   - Assets/images/onboard1.png
-   - Assets/images/onboarding2.webp
-   - Assets/images/onboarding3.png
-   - Assets/signupbackground.png
-
-  
+   - assets/loginbg.jpg
+   - assets/onboarding1.png
+   - assets/onboarding2.webp
+   - assets/onboarding3.png
+   - assets/homepg.jpg
+   - assets/farmhouse.jpg
+   - assets/signupbackground.png
+   - assets/userprofile.jpeg
+   - assets/project.jpeg
+   - assets/vertical.jpeg
+   - assets/construction.jpg
+   - assets/contractor.webp
+   - assets/user.png
+   - assets/worker.jpg

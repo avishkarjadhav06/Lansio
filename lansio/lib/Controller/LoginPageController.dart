@@ -5,16 +5,22 @@ class Logincontroller {
   String password = "";
   bool isLoggedIn = false;
   bool isOnboardingSeen = false;
+  String? accountType;
 
-  void setSharedPrefData(Map<String, dynamic> obj) async {
+  // Save SharedPreferences
+  Future<void> setSharedPrefData(Map<String, dynamic> obj) async {
     SharedPreferences sharedPreferencesobj =
         await SharedPreferences.getInstance();
     await sharedPreferencesobj.setString('email', obj['email']);
     await sharedPreferencesobj.setString('password', obj['password']);
     await sharedPreferencesobj.setBool('isLoggedIn', obj['loginflag']);
     await sharedPreferencesobj.setBool('seenOnboarding', obj['seenOnboarding']);
+    if (obj['accountType'] != null) {
+      await sharedPreferencesobj.setString('accountType', obj['accountType']);
+    }
   }
 
+  // Get SharedPreferences
   Future<void> getSharedPrefData() async {
     SharedPreferences sharedPreferencesobj =
         await SharedPreferences.getInstance();
@@ -23,5 +29,19 @@ class Logincontroller {
     password = sharedPreferencesobj.getString("password") ?? "";
     isLoggedIn = sharedPreferencesobj.getBool("isLoggedIn") ?? false;
     isOnboardingSeen = sharedPreferencesobj.getBool("seenOnboarding") ?? false;
+    accountType = sharedPreferencesobj.getString('accountType');
+  }
+
+  // Clear SharedPreferences (logout)
+  Future<void> clearSharedPref() async {
+    SharedPreferences sharedPreferencesobj =
+        await SharedPreferences.getInstance();
+    await sharedPreferencesobj.clear();
+
+    email = "";
+    password = "";
+    isLoggedIn = false;
+    isOnboardingSeen = false;
+    accountType = null;
   }
 }

@@ -1,13 +1,15 @@
-// // ignore_for_file: file_names
+// ignore_for_file: file_names
 
-import 'dart:developer';
 import 'dart:ui';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:lansio/Controller/LoginPageController.dart';
 import 'package:lansio/View/BottomNavBar.dart';
+import 'package:lansio/View/Contractor/Contractor_Bottom_Navigation.dart';
 import 'package:lansio/View/SignUPPage.dart';
 import 'package:lansio/View/SnackbarScreen.dart';
+import 'package:lansio/View/Worker/Worker_Bottom_Navigation.dart';
 
 class Loginpage extends StatefulWidget {
   const Loginpage({super.key});
@@ -22,7 +24,6 @@ class _LoginscreenState extends State<Loginpage> {
 
   final FirebaseAuth _firebaseAuthobj = FirebaseAuth.instance;
 
-  // ---------------- Forgot Password Logic ----------------
   void forgotPassword() {
     showDialog(
       context: context,
@@ -77,20 +78,99 @@ class _LoginscreenState extends State<Loginpage> {
       },
     );
   }
-
   // -------------------------------------------------------
+
+  Future<void> handleLogin() async {
+    if (emailController.text.trim().isNotEmpty ||
+        passController.text.trim().isNotEmpty) {
+      try {
+        UserCredential userCredential = await _firebaseAuthobj
+            .signInWithEmailAndPassword(
+              email: emailController.text.trim(),
+              password: passController.text.trim(),
+            );
+
+        final uid = userCredential.user!.uid;
+
+        String? accountType;
+        List<String> collections = ['users', 'contractors', 'workers'];
+        for (String col in collections) {
+          DocumentSnapshot userDoc = await FirebaseFirestore.instance
+              .collection(col)
+              .doc(uid)
+              .get();
+          if (userDoc.exists) {
+            accountType = userDoc.get('accountType');
+            break;
+          }
+        }
+
+        if (accountType == null) {
+          Snackbarscreen().showCustomSnackBar(
+            context,
+            "Account type not found",
+            bgColor: Colors.red,
+          );
+          return;
+        }
+
+        Logincontroller logincontrollerobj = Logincontroller();
+        await logincontrollerobj.setSharedPrefData({
+          'email': emailController.text.trim(),
+          'password': passController.text.trim(),
+          'loginflag': true,
+          'seenOnboarding': true, 
+          'accountType': accountType,
+        });
+
+        Snackbarscreen().showCustomSnackBar(
+          context,
+          "Login Successfully",
+          bgColor: Colors.green,
+        );
+
+        emailController.clear();
+        passController.clear();
+
+        // Navigate based on account type
+        if (accountType == 'User Account') {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const BottomNavBar()),
+          );
+        } else if (accountType == 'Contractor Account') {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => ContractorBottomNavigation()),
+          );
+        } else if (accountType == 'Worker Account') {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => WorkerBottomNavigation()),
+          );
+        }
+      } on FirebaseAuthException catch (error) {
+        Snackbarscreen().showCustomSnackBar(
+          context,
+          error.message ?? "Login Failed",
+          bgColor: Colors.red,
+        );
+      }
+    } else {
+      Snackbarscreen().showCustomSnackBar(
+        context,
+        "Enter valid details",
+        bgColor: Colors.red,
+      );
+      return;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
         children: [
-          // Background image
           SizedBox.expand(
             child: Image.asset("Assets/images/loginbg.jpeg", fit: BoxFit.cover),
           ),
-
-          // Main content with blur and login form
           Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
@@ -98,7 +178,6 @@ class _LoginscreenState extends State<Loginpage> {
                 borderRadius: BorderRadius.circular(20),
                 child: Stack(
                   children: [
-                    // ✅ Blur layer (ignores pointer events)
                     IgnorePointer(
                       ignoring: true,
                       child: BackdropFilter(
@@ -108,8 +187,6 @@ class _LoginscreenState extends State<Loginpage> {
                         ),
                       ),
                     ),
-
-                    // ✅ Foreground container (clickable content)
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
@@ -164,8 +241,6 @@ class _LoginscreenState extends State<Loginpage> {
                             ),
                           ),
                           const SizedBox(height: 3),
-
-                          // ✅ Forgot Password (now fully clickable)
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
@@ -180,59 +255,11 @@ class _LoginscreenState extends State<Loginpage> {
                               ),
                             ),
                           ),
-
                           const SizedBox(height: 10),
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
-                              onPressed: () async {
-                                if (emailController.text.trim().isNotEmpty &&
-                                    passController.text.trim().isNotEmpty) {
-                                  try {
-                                    UserCredential userCredential =
-                                        await _firebaseAuthobj
-                                            .signInWithEmailAndPassword(
-                                      email: emailController.text.trim(),
-                                      password: passController.text.trim(),
-                                    );
-                                    log("UserCredential: $userCredential");
-
-                                    Map<String, dynamic> data = {
-                                      'email': emailController.text.trim(),
-                                      'password': passController.text.trim(),
-                                      'loginflag': true,
-                                    };
-                                    Logincontroller().setSharedPrefData(data);
-
-                                    Snackbarscreen().showCustomSnackBar(
-                                      context,
-                                      "Login Successfully",
-                                      bgColor: Colors.green,
-                                    );
-
-                                    emailController.clear();
-                                    passController.clear();
-
-                                    Navigator.of(context).pushReplacement(
-                                      MaterialPageRoute(
-                                          builder: (context) =>
-                                              const BottomNavBar()),
-                                    );
-                                  } on FirebaseAuthException catch (error) {
-                                    Snackbarscreen().showCustomSnackBar(
-                                      context,
-                                      error.message ?? "Login Failed",
-                                      bgColor: Colors.red,
-                                    );
-                                  }
-                                } else {
-                                  Snackbarscreen().showCustomSnackBar(
-                                    context,
-                                    "Enter valid details",
-                                    bgColor: Colors.red,
-                                  );
-                                }
-                              },
+                              onPressed: handleLogin,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor:
                                     const Color.fromARGB(255, 99, 250, 107),

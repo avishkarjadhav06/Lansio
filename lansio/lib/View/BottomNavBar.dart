@@ -1,10 +1,13 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:lansio/View/User/HomePage.dart';
-import 'package:lansio/View/Menu_Drawer.dart';
+import 'package:lansio/View/LoginPage.dart';
+import 'package:lansio/View/SnackbarScreen.dart';
+import 'package:lansio/View/User/ExplorePage.dart';
 import 'package:lansio/View/User/User_Chat_Page.dart';
-import 'package:lansio/View/User/User_Profile_Page.dart';
+import 'package:lansio/View/user/User_Notification_page.dart';
+import 'package:lansio/View/user/User_ProfilePage.dart';
+import 'package:lansio/View/user/user_Homepage.dart';
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});
@@ -15,12 +18,13 @@ class BottomNavBar extends StatefulWidget {
 
 class _BottommNavigationBarState extends State<BottomNavBar> {
   int currentSelectedIndex = 0;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: MenuDrawer(),
+      backgroundColor: const Color(0xFFECF2EC),
       appBar: PreferredSize(
-        preferredSize: Size.fromHeight(40),
+        preferredSize: const Size.fromHeight(50),
         child: AppBar(
           backgroundColor: const Color.fromARGB(255, 185, 250, 187),
           elevation: 0,
@@ -33,12 +37,12 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
               color: Colors.black,
             ),
           ),
+          actions: getPageActions(currentSelectedIndex),
         ),
       ),
-
       body: pages(currentSelectedIndex),
       bottomNavigationBar: ClipRRect(
-        borderRadius: BorderRadius.only(
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(20),
           topRight: Radius.circular(20),
         ),
@@ -49,10 +53,11 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
           selectedItemColor: const Color.fromARGB(255, 1, 99, 4),
           unselectedItemColor: const Color.fromARGB(255, 131, 131, 131),
           onTap: (value) {
-            currentSelectedIndex = value;
-            setState(() {});
+            setState(() {
+              currentSelectedIndex = value;
+            });
           },
-          items: [
+          items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.home, size: 30),
               label: "Home",
@@ -61,7 +66,6 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
               icon: Icon(Icons.search_outlined, size: 30),
               label: "Explore",
             ),
-
             BottomNavigationBarItem(
               icon: Icon(Icons.messenger_outline_sharp, size: 30),
               label: "Messages",
@@ -76,26 +80,24 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
     );
   }
 
-  pages(int currentSelectedIndex) {
-    switch (currentSelectedIndex) {
+  // Return the page widget for each tab
+  Widget pages(int index) {
+    switch (index) {
       case 0:
-        return Homepage();
-
+        return const Homepage();
       case 1:
-        return Explorepage();
-
+        return const Explorepage();
       case 2:
-        return UserChatPage();
-
+        return const UserChatPage();
       case 3:
-        return UserProfilePage();
-
+        return const UserProfilepage();
       default:
         return Container();
     }
   }
 
-  getPageTitle(int index) {
+  // Return the title for each page
+  String getPageTitle(int index) {
     switch (index) {
       case 0:
         return "LandConnect";
@@ -108,5 +110,87 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
       default:
         return "";
     }
+  }
+
+  // Return AppBar actions depending on page
+  List<Widget>? getPageActions(int index) {
+    if (index == 0) {
+      // Home page: add notification icon
+      return [
+        IconButton(
+          icon: const Icon(Icons.notifications_none, color: Colors.black),
+          onPressed: () {
+            // Handle notification tap
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) {
+                  return UserNotificationPage();
+                },
+              ),
+            );
+          },
+        ),
+      ];
+    } else if (index == 3) {
+      // Profile page: settings menu
+      return [
+        IconButton(
+          icon: const Icon(Icons.settings_outlined, color: Colors.black),
+          onPressed: () => _showSettingsMenu(),
+        ),
+      ];
+    }
+    return null; // no actions for other pages
+  }
+
+  // Settings menu for Profile page
+  void _showSettingsMenu() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.settings, color: Colors.blueGrey),
+                title: const Text("Account Settings"),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const UserProfilepage(),
+                    ),
+                  );
+                },
+              ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.logout, color: Colors.redAccent),
+                title: const Text("Logout"),
+                onTap: () {
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return Loginpage();
+                      },
+                    ),
+                    (route) => false,
+                  );
+                  Snackbarscreen().showCustomSnackBar(
+                    context,
+                    "Log Out Successful",
+                    bgColor: Colors.green,
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
