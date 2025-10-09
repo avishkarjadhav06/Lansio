@@ -96,7 +96,7 @@ class _TenderState extends State<Tender> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Submit Tender'),
-        backgroundColor: _primaryGreen,
+        backgroundColor: Color.fromARGB(255, 90, 161, 75),
         foregroundColor: Colors.white,
       ),
       backgroundColor: _lightBackground,

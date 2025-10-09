@@ -127,7 +127,7 @@ class _ContractProgressPageState extends State<CurrentContractDetailFilling> {
               value: progressValue,
               min: 0,
               max: 100,
-              activeColor: Color.fromARGB(255, 190, 241, 163),
+              activeColor: Color.fromARGB(255, 90, 161, 75),
               label: "${progressValue.toInt()}%",
               divisions: 100,
               onChanged: (value) {
@@ -147,7 +147,7 @@ class _ContractProgressPageState extends State<CurrentContractDetailFilling> {
                   icon: const Icon(Icons.upload_file),
                   label: const Text("Upload"),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color.fromARGB(255, 190, 241, 163),
+                    backgroundColor: Color.fromARGB(255, 90, 161, 75),
                     foregroundColor: Colors.white,
                   ),
                 ),
@@ -184,7 +184,7 @@ class _ContractProgressPageState extends State<CurrentContractDetailFilling> {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:Color.fromARGB(255, 190, 241, 163),
+                  backgroundColor:Color.fromARGB(255, 90, 161, 75),
                   padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),

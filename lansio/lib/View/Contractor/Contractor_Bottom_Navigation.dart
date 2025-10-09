@@ -25,20 +25,26 @@ class _ContractorBottomNavigationState
     "Current Contracts",
     "Client's Request",
     "Notification",
-    "Profile"
+    "Profile",
   ];
   int currentSelectedIndex = 0;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: MenuDrawer(),
+      // drawer: MenuDrawer(),
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(40),
         child: ClipRRect(
           borderRadius: BorderRadiusGeometry.circular(20),
           child: AppBar(
             centerTitle: true,
-            title: Text(title[currentSelectedIndex],style: TextStyle(fontWeight: FontWeight.w600,color: Color.fromARGB(255, 255, 255, 255)),),
+            title: Text(
+              title[currentSelectedIndex],
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Color.fromARGB(255, 255, 255, 255),
+              ),
+            ),
             // 1. Set the background color to transparent
             backgroundColor: Colors.transparent,
             // 2. Remove the shadow (elevation)
@@ -57,15 +63,34 @@ class _ContractorBottomNavigationState
                 ),
               ),
             ),
+            actions: [
+              IconButton(
+                icon: const Icon(
+                  Icons.notification_add_outlined,
+                  size: 25,
+                  fontWeight: FontWeight.w500,
+                ),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return ContractorNotification();
+                      },
+                    ),
+                  );
+                },
+              ),
+              Padding(padding: EdgeInsets.only(right: 20)),
+            ],
           ),
         ),
       ),
       body: pages(currentSelectedIndex),
       bottomNavigationBar: ClipRRect(
-        borderRadius: BorderRadiusGeometry.circular(30),
+        // borderRadius: BorderRadiusGeometry.circular(30),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
-          backgroundColor: Color.fromARGB(255, 190, 241, 163),
+          backgroundColor: Color.fromARGB(255, 118, 222, 98),
           currentIndex: currentSelectedIndex,
           selectedItemColor: const Color.fromARGB(255, 1, 99, 4),
           unselectedItemColor: const Color.fromARGB(255, 131, 131, 131),
@@ -75,7 +100,7 @@ class _ContractorBottomNavigationState
           },
           items: [
             BottomNavigationBarItem(
-              icon: Icon(Icons.home, size: 30),
+              icon: Icon(Icons.home_outlined, size: 30),
               label: "Home",
             ),
             BottomNavigationBarItem(
@@ -84,7 +109,7 @@ class _ContractorBottomNavigationState
             ),
 
             BottomNavigationBarItem(
-              icon: Icon(Icons.notification_add_outlined, size: 30),
+              icon: Icon(Icons.message_outlined, size: 30),
               label: "Notification",
             ),
             BottomNavigationBarItem(

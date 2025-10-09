@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 //import 'package:lansio/View/Cotractor/edit_Contractor_Profile.dart';
 import 'package:lansio/View/Contractor/Edit_Contractor_Profile.dart';
@@ -52,7 +53,7 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
     location: "San Francisco, CA",
     rating: 4.8,
     bio:
-        "Dedicated master carpenter and general contractor with 15 years of experience in  Let's build something amazing together!",
+        "Dedicated master carpenter and general contractor with 15 years of experience in  Let's build something amazing together!",
     postUrls: [
       'https://placehold.co/600x400/007AFF/ffffff?text=Project+A',
       'https://placehold.co/400x600/34C759/ffffff?text=Video+Tour',
@@ -77,6 +78,7 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
     });
   }
 
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -125,12 +127,7 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
         
         icon: const Icon(Icons.add_a_photo_outlined),
         label: const Text('Add Post'),
-        backgroundColor: const Color.fromARGB(
-          255,
-          122,
-          115,
-          225,
-        ), // A nice blue shade
+        backgroundColor: const Color.fromARGB(255, 90, 161, 75),
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
@@ -195,6 +192,29 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
                 ),
               ),
 
+              // >>> START OF NEW CODE: SETTINGS BUTTON <<<
+              Positioned(
+                top: 8,
+                right: 8,
+                child: SafeArea(
+                  child: IconButton(
+                    icon: const Icon(
+                      Icons.settings_accessibility_outlined,
+                      color: Colors.white, // White icon for contrast on cover
+                      size: 28,
+                    ),
+                    onPressed:(){
+
+                    },
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.black.withOpacity(0.3),
+                    ),
+                  ),
+                ),
+              ),
+              // >>> END OF NEW CODE: SETTINGS BUTTON <<<
+
+
               // 2. Profile Picture and Edit Button (Positioned for overlap)
               Positioned(
                 bottom: 0,
@@ -238,12 +258,7 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: const Color.fromARGB(
-                                255,
-                                122,
-                                115,
-                                225,
-                              ), // Primary color for button
+                              color:Color.fromARGB(255, 90, 161, 75),
                               border: Border.all(
                                 color: Theme.of(
                                   context,
@@ -388,19 +403,19 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
               child:
                   index % 2 ==
                       1 // Simple logic to show some are 'videos'
-                  ? const Align(
-                      alignment: Alignment.bottomRight,
-                      child: Padding(
-                        padding: EdgeInsets.all(4.0),
-                        child: Icon(
-                          Icons.videocam,
-                          color: Colors.white,
-                          size: 24,
-                          shadows: [Shadow(color: Colors.black, blurRadius: 4)],
-                        ),
-                      ),
-                    )
-                  : null,
+                      ? const Align(
+                          alignment: Alignment.bottomRight,
+                          child: Padding(
+                            padding: EdgeInsets.all(4.0),
+                            child: Icon(
+                              Icons.videocam,
+                              color: Colors.white,
+                              size: 24,
+                              shadows: [Shadow(color: Colors.black, blurRadius: 4)],
+                            ),
+                          ),
+                        )
+                      : null,
             ),
           );
         },
