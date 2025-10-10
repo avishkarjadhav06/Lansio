@@ -368,7 +368,7 @@ class _ContractorProfilePageState extends State<ContractorProfilePage>
 
   Future<void> _pickPortfolioImages() async {
     final List<XFile> pickedFiles = await _picker.pickMultiImage();
-    if (pickedFiles != null) setState(() => portfolioImages.addAll(pickedFiles.map((e) => File(e.path))));
+    setState(() => portfolioImages.addAll(pickedFiles.map((e) => File(e.path))));
   }
 
   Future<void> _pickStartTime() async {

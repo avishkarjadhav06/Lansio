@@ -1,171 +1,15 @@
-// // ignore_for_file: file_names
+// ignore_for_file: file_names
 
-// import 'dart:developer';
-
-// // import 'package:firebase_auth/firebase_auth.dart';
-// import 'package:firebase_auth/firebase_auth.dart';
-// import 'package:flutter/material.dart';
-// import 'package:lansio/Controller/LoginPageController.dart';
-// import 'package:lansio/View/BottomNavBar.dart';
-// import 'package:lansio/View/SignUPPage.dart';
-// import 'package:lansio/View/SnackbarScreen.dart';
-
-// class Loginpage extends StatefulWidget {
-//   const Loginpage({super.key});
-
-//   @override
-//   State<Loginpage> createState() => _LoginscreenState();
-// }
-
-// class _LoginscreenState extends State<Loginpage> {
-//   TextEditingController emailController = TextEditingController();
-//   TextEditingController passController = TextEditingController();
-
-//   final FirebaseAuth _firebaseAuthobj = FirebaseAuth.instance;
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       body: Center(
-//         child: Padding(
-//           padding: const EdgeInsets.all(10.0),
-//           child: Column(
-//             mainAxisAlignment: MainAxisAlignment.center,
-//             children: [
-//               Text(
-//                 "Sign In",
-//                 style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
-//               ),
-//               SizedBox(height: 20),
-//               Row(
-//                 crossAxisAlignment: CrossAxisAlignment.start,
-//                 children: [
-//                   Text(
-//                     "Username",
-//                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
-//                   ),
-//                 ],
-//               ),
-//               TextField(
-//                 controller: emailController,
-//                 decoration: InputDecoration(
-//                   border: OutlineInputBorder(
-//                     borderRadius: BorderRadius.circular(15),
-//                   ),
-//                   hintText: "Enter EmailId",
-//                 ),
-//               ),
-
-//               SizedBox(height: 20),
-//               Row(
-//                 crossAxisAlignment: CrossAxisAlignment.start,
-//                 children: [
-//                   Text(
-//                     "Password",
-//                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
-//                   ),
-//                 ],
-//               ),
-//               TextField(
-//                 controller: passController,
-//                 decoration: InputDecoration(
-//                   border: OutlineInputBorder(
-//                     borderRadius: BorderRadius.circular(15),
-//                   ),
-//                   hintText: "Enter Password", 
-//                 ),
-//               ),
-//               SizedBox(height: 20),
-//               ElevatedButton(
-//                 style: ButtonStyle(
-//                   backgroundColor: WidgetStatePropertyAll(Colors.blue),
-//                 ),
-//                 onPressed: () async {
-//                   if (emailController.text.trim().isNotEmpty &&
-//                       passController.text.trim().isNotEmpty) {
-//                     try {
-//                       UserCredential userCredentialobj = await _firebaseAuthobj
-//                           .signInWithEmailAndPassword(
-//                             email: emailController.text,
-//                             password: passController.text,
-//                           );
-//                       log("UserCredential:$userCredentialobj");
-
-//                       Map<String, dynamic> data = {
-//                         'email': emailController.text,
-//                         'password': passController.text,
-//                         'loginflag': true,
-//                       };
-//                       Logincontroller().setSharedPrefData(data);
-
-//                       Snackbarscreen().showCustomSnackBar(
-//                         context,
-//                         "Login SuccessFully",
-//                         bgColor: Colors.green,
-//                       );
-//                       emailController.clear();
-//                       passController.clear();
-
-//                       Navigator.of(context).pushReplacement(
-//                         MaterialPageRoute(
-//                           builder: (context) {
-//                             return BottomNavBar();
-//                           },
-//                         ),
-//                       );
-//                     } on FirebaseAuthException catch (error) {
-//                       Snackbarscreen().showCustomSnackBar(
-//                         context,
-//                         error.message!,
-//                         bgColor: Colors.red,
-//                       );
-//                     }
-//                   } else {
-//                     Snackbarscreen().showCustomSnackBar(
-//                       context,
-//                       "Enter Valid Details",
-//                       bgColor: Colors.red,
-//                     );
-//                   }
-//                 },
-//                 child: Text(
-//                   "Submit",
-//                   style: TextStyle(
-//                     fontSize: 30,
-//                     fontWeight: FontWeight.bold,
-//                     color: Colors.black,
-//                   ),
-//                 ),
-//               ),
-//               SizedBox(height: 20),
-//               TextButton(
-//                 onPressed: () {
-//                   Navigator.of(context).push(
-//                     MaterialPageRoute(
-//                       builder: (context) {
-//                         return SignUPPage();
-//                       },
-//                     ),
-//                   );
-//                 },
-//                 child: Text(
-//                   "Don't have account? SignUp",
-//                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-
+import 'dart:ui';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:lansio/Controller/LoginPageController.dart';
 import 'package:lansio/View/BottomNavBar.dart';
+import 'package:lansio/View/Contractor/Contractor_Bottom_Navigation.dart';
 import 'package:lansio/View/SignUPPage.dart';
 import 'package:lansio/View/SnackbarScreen.dart';
+import 'package:lansio/View/Worker/Worker_Bottom_Navigation.dart';
 
 class Loginpage extends StatefulWidget {
   const Loginpage({super.key});
@@ -179,246 +23,325 @@ class _LoginscreenState extends State<Loginpage> {
   TextEditingController passController = TextEditingController();
 
   final FirebaseAuth _firebaseAuthobj = FirebaseAuth.instance;
+
+  void forgotPassword() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        TextEditingController emailResetController =
+            TextEditingController(text: emailController.text);
+        return AlertDialog(
+          title: const Text("Reset Password"),
+          content: TextField(
+            controller: emailResetController,
+            decoration: const InputDecoration(
+              hintText: "Enter your registered email",
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text("Cancel"),
+            ),
+            TextButton(
+              onPressed: () async {
+                if (emailResetController.text.trim().isNotEmpty) {
+                  try {
+                    await _firebaseAuthobj.sendPasswordResetEmail(
+                        email: emailResetController.text.trim());
+                    Navigator.of(context).pop();
+                    Snackbarscreen().showCustomSnackBar(
+                      context,
+                      "Password reset email sent!",
+                      bgColor: Colors.green,
+                    );
+                  } on FirebaseAuthException catch (error) {
+                    Navigator.of(context).pop();
+                    Snackbarscreen().showCustomSnackBar(
+                      context,
+                      error.message ?? "Failed to send reset email",
+                      bgColor: Colors.red,
+                    );
+                  }
+                } else {
+                  Snackbarscreen().showCustomSnackBar(
+                    context,
+                    "Please enter your email",
+                    bgColor: Colors.red,
+                  );
+                }
+              },
+              child: const Text("Send"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+  // -------------------------------------------------------
+
+  Future<void> handleLogin() async {
+    if (emailController.text.trim().isNotEmpty ||
+        passController.text.trim().isNotEmpty) {
+      try {
+        UserCredential userCredential = await _firebaseAuthobj
+            .signInWithEmailAndPassword(
+              email: emailController.text.trim(),
+              password: passController.text.trim(),
+            );
+
+        final uid = userCredential.user!.uid;
+
+        String? accountType;
+        List<String> collections = ['users', 'contractors', 'workers'];
+        for (String col in collections) {
+          DocumentSnapshot userDoc = await FirebaseFirestore.instance
+              .collection(col)
+              .doc(uid)
+              .get();
+          if (userDoc.exists) {
+            accountType = userDoc.get('accountType');
+            break;
+          }
+        }
+
+        if (accountType == null) {
+          Snackbarscreen().showCustomSnackBar(
+            context,
+            "Account type not found",
+            bgColor: Colors.red,
+          );
+          return;
+        }
+
+        Logincontroller logincontrollerobj = Logincontroller();
+        await logincontrollerobj.setSharedPrefData({
+          'email': emailController.text.trim(),
+          'password': passController.text.trim(),
+          'loginflag': true,
+          'seenOnboarding': true, 
+          'accountType': accountType,
+        });
+
+        Snackbarscreen().showCustomSnackBar(
+          context,
+          "Login Successfully",
+          bgColor: Colors.green,
+        );
+
+        emailController.clear();
+        passController.clear();
+
+        // Navigate based on account type
+        if (accountType == 'User Account') {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const BottomNavBar()),
+          );
+        } else if (accountType == 'Contractor Account') {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => ContractorBottomNavigation()),
+          );
+        } else if (accountType == 'Worker Account') {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => WorkerBottomNavigation()),
+          );
+        }
+      } on FirebaseAuthException catch (error) {
+        Snackbarscreen().showCustomSnackBar(
+          context,
+          error.message ?? "Login Failed",
+          bgColor: Colors.red,
+        );
+      }
+    } else {
+      Snackbarscreen().showCustomSnackBar(
+        context,
+        "Enter valid details",
+        bgColor: Colors.red,
+      );
+      return;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFF5F8F4), Color(0xFF8CC34A)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+      body: Stack(
+        children: [
+          SizedBox.expand(
+            child: Image.asset("Assets/images/loginbg.jpeg", fit: BoxFit.cover),
           ),
-        ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 34.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text(
-                  "Lansio",
-                  style: TextStyle(
-                    fontSize: 35,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF34734D),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                const Text(
-                  "Connect. Build. Grow",
-                  style: TextStyle(fontSize: 16, color: Colors.black54),
-                ),
-                const SizedBox(height: 34),
-
-                // Username
-                _buildInputField(
-                  controller: emailController,
-                  label: "Username",
-                  hint: "Username",
-                  icon: Icons.person,
-                  isPassword: false,
-                ),
-                const SizedBox(height: 14),
-
-                // Password
-                _buildInputField(
-                  controller: passController,
-                  label: "Password",
-                  hint: "Password",
-                  icon: Icons.lock,
-                  isPassword: true,
-                  suffix: TextButton(
-                    onPressed: () {},
-                    child: const Text(
-                      "Forgot Password?",
-                      style: TextStyle(fontSize: 13, color: Colors.grey),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // Login Button
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF52B463),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                    ),
-                    onPressed: () async {
-                      if (emailController.text.trim().isNotEmpty &&
-                          passController.text.trim().isNotEmpty) {
-                        try {
-                          UserCredential userCredentialobj =
-                              await _firebaseAuthobj.signInWithEmailAndPassword(
-                            email: emailController.text,
-                            password: passController.text,
-                          );
-                          Map<String, dynamic> data = {
-                            'email': emailController.text,
-                            'password': passController.text,
-                            'loginflag': true,
-                          };
-                          Logincontroller().setSharedPrefData(data);
-                          Snackbarscreen().showCustomSnackBar(
-                            context,
-                            "Login SuccessFully",
-                            bgColor: Colors.green,
-                          );
-                          emailController.clear();
-                          passController.clear();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                              builder: (context) => BottomNavBar(),
-                            ),
-                          );
-                        } on FirebaseAuthException catch (error) {
-                          Snackbarscreen().showCustomSnackBar(
-                            context,
-                            error.message!,
-                            bgColor: Colors.red,
-                          );
-                        }
-                      } else {
-                        Snackbarscreen().showCustomSnackBar(
-                          context,
-                          "Enter Valid Details",
-                          bgColor: Colors.red,
-                        );
-                      }
-                    },
-                    child: const Text(
-                      "Login",
-                      style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 22),
-
-                // Divider for "or continue with"
-                Row(
+          Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Stack(
                   children: [
-                    Expanded(child: Divider(color: Colors.grey[350], thickness: 1)),
-                    const SizedBox(width: 8),
-                    const Text("or continue with", style: TextStyle(color: Colors.black87)),
-                    const SizedBox(width: 8),
-                    Expanded(child: Divider(color: Colors.grey[350], thickness: 1)),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Alternate method
-                Material(
-                  color: Colors.white,
-                  elevation: 0,
-                  borderRadius: BorderRadius.circular(22),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(22),
-                    onTap: () {},
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 9, horizontal: 20),
-                      child: Row(
+                    IgnorePointer(
+                      ignoring: true,
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                        child: Container(
+                          color: Colors.white.withOpacity(0.1),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 8,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.email, color: Colors.purpleAccent, size: 23),
-                          const SizedBox(width: 8),
                           const Text(
-                            "Continue with Email/Password",
+                            "Sign In",
                             style: TextStyle(
-                                color: Colors.black87,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 15),
+                              fontSize: 30,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          TextField(
+                            controller: emailController,
+                            decoration: InputDecoration(
+                              hintText: "Enter Email",
+                              prefixIcon: const Icon(Icons.email),
+                              filled: true,
+                              fillColor: Colors.white,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: passController,
+                            obscureText: true,
+                            decoration: InputDecoration(
+                              hintText: "Enter Password",
+                              prefixIcon: const Icon(Icons.lock),
+                              filled: true,
+                              fillColor: Colors.white,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: forgotPassword,
+                              child: const Text(
+                                "Forgot Password?",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: handleLogin,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor:
+                                    const Color.fromARGB(255, 99, 250, 107),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
+                                padding: const EdgeInsets.all(7),
+                              ),
+                              child: const Text(
+                                "Login",
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () {},
+                              icon: const Icon(Icons.phone,
+                                  color: Colors.green),
+                              label: const Text(
+                                "Continue with Phone Number",
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
+                                side: const BorderSide(color: Colors.green),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 16),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text(
+                                "Don't have an account? ",
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => const SignUPPage(),
+                                    ),
+                                  );
+                                },
+                                child: const Text(
+                                  "Sign Up",
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: Color.fromARGB(255, 27, 252, 6),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 18),
-
-                // "Don't have an account" link
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (context) => SignUPPage()),
-                    );
-                  },
-                  child: RichText(
-                    text: TextSpan(
-                      text: "Don't have an account? ",
-                      style: const TextStyle(
-                          color: Colors.black87,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400),
-                      children: [
-                        TextSpan(
-                          text: "Sign Up",
-                          style: TextStyle(
-                            color: Colors.green[700],
-                            fontWeight: FontWeight.bold,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
-    );
-  }
-
-  Widget _buildInputField({
-    required TextEditingController controller,
-    required String label,
-    required String hint,
-    required IconData icon,
-    required bool isPassword,
-    Widget? suffix,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFF34734D),
-              )),
-        const SizedBox(height: 4),
-        TextField(
-          controller: controller,
-          obscureText: isPassword,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: const Color(0xFFF7F8FA),
-            hintText: hint,
-            prefixIcon: Icon(icon, color: Color(0xFF52B463)),
-            suffixIcon: suffix,
-            contentPadding: const EdgeInsets.symmetric(
-                vertical: 18, horizontal: 15),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(22),
-              borderSide: BorderSide.none,
-            ),
-          ),
-          style: const TextStyle(fontSize: 16),
-        ),
-      ],
     );
   }
 }

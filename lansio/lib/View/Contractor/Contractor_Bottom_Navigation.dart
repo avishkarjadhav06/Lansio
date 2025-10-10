@@ -31,20 +31,14 @@ class _ContractorBottomNavigationState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // drawer: MenuDrawer(),
+      drawer: MenuDrawer(),
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(40),
         child: ClipRRect(
           borderRadius: BorderRadiusGeometry.circular(20),
           child: AppBar(
             centerTitle: true,
-            title: Text(
-              title[currentSelectedIndex],
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Color.fromARGB(255, 255, 255, 255),
-              ),
-            ),
+            title: Text(title[currentSelectedIndex],style: TextStyle(fontWeight: FontWeight.w600,color: Color.fromARGB(255, 255, 255, 255)),),
             // 1. Set the background color to transparent
             backgroundColor: Colors.transparent,
             // 2. Remove the shadow (elevation)
@@ -109,7 +103,7 @@ class _ContractorBottomNavigationState
             ),
 
             BottomNavigationBarItem(
-              icon: Icon(Icons.message_outlined, size: 30),
+              icon: Icon(Icons.notification_add_outlined, size: 30),
               label: "Notification",
             ),
             BottomNavigationBarItem(

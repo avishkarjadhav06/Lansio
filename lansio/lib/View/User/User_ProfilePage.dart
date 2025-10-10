@@ -1,53 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lansio/View/Contractor/Edit_Contractor_Profile.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-class ContractorProfile {
-  final String name;
-  final String location;
-  final String bio;
-  final String mobileNumber;
-  final String email;
-  final String experience;
-  final String skills;
-  final String linkedinUrl;
-  final String instagramUrl;
-
-  const ContractorProfile({
-    required this.name,
-    required this.location,
-    required this.bio,
-    required this.mobileNumber,
-    required this.email,
-    required this.experience,
-    required this.skills,
-    required this.linkedinUrl,
-    required this.instagramUrl,
-  });
-
-  ContractorProfile copyWith({
-    String? name,
-    String? location,
-    String? bio,
-    String? mobileNumber,
-    String? email,
-    String? experience,
-    String? skills,
-    String? linkedinUrl,
-    String? instagramUrl,
-  }) {
-    return ContractorProfile(
-      name: name ?? this.name,
-      location: location ?? this.location,
-      bio: bio ?? this.bio,
-      mobileNumber: mobileNumber ?? this.mobileNumber,
-      email: email ?? this.email,
-      experience: experience ?? this.experience,
-      skills: skills ?? this.skills,
-      linkedinUrl: linkedinUrl ?? this.linkedinUrl,
-      instagramUrl: instagramUrl ?? this.instagramUrl,
-    );
-  }
-}
+import 'package:lansio/Model/ContractorProfile.dart';
+import 'package:lansio/View/Contractor/Edit_Contractor_Profile.dart';
 
 class UserProfilepage extends StatefulWidget {
   const UserProfilepage({super.key});
@@ -70,18 +24,16 @@ class _UserProfilepageState extends State<UserProfilepage> {
     instagramUrl: "https://www.instagram.com/virat_jadhav",
   );
 
-  void _updateProfile(ContractorProfile updatedProfile) {
+  void updateProfile(ContractorProfile updatedProfile) {
     setState(() {
       _profileData = updatedProfile;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Profile updated successfully!'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Profile updated successfully!')));
     });
   }
 
-  void _showSettingsMenu(BuildContext context) {
+  void showSettingsMenu(BuildContext context) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -125,23 +77,7 @@ class _UserProfilepageState extends State<UserProfilepage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F5F7),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 1,
-        title: const Text(
-          'Contractor Profile',
-          style: TextStyle(
-              color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 20),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined, color: Colors.blueGrey),
-            onPressed: () => _showSettingsMenu(context),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
+     
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -158,9 +94,10 @@ class _UserProfilepageState extends State<UserProfilepage> {
   }
 
   Widget _buildProfileHeader(BuildContext context) {
-    const double coverHeight = 180.0;
-    const double profilePictureRadius = 55.0;
-    const double stackHeight = coverHeight + profilePictureRadius;
+    const double coverHeight = 100.0;
+    const double profilePictureRadius = 65.0;
+    const double innerAvatarRadius = 60.0;
+    //const double stackHeight = coverHeight + profilePictureRadius;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -186,7 +123,8 @@ class _UserProfilepageState extends State<UserProfilepage> {
             radius: profilePictureRadius,
             backgroundColor: Colors.white,
             child: const CircleAvatar(
-              radius: 50,
+              radius: innerAvatarRadius,
+
               backgroundImage: AssetImage("assets/userprofile.jpeg"),
             ),
           ),
@@ -238,34 +176,53 @@ class _UserProfilepageState extends State<UserProfilepage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
-                  icon:
-                      const Icon(Icons.phone, color: Colors.green, size: 26),
+                  icon: const Icon(Icons.phone, color: Colors.green, size: 26),
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Call: ${_profileData.mobileNumber}')),
+                      SnackBar(
+                        content: Text('Call: ${_profileData.mobileNumber}'),
+                      ),
                     );
                   },
                 ),
                 IconButton(
-                  icon: const FaIcon(FontAwesomeIcons.linkedin,
-                      color: Color(0xFF0077B5), size: 26),
+                  icon: const FaIcon(
+                    FontAwesomeIcons.linkedin,
+                    color: Color(0xFF0077B5),
+                    size: 26,
+                  ),
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Open LinkedIn: ${_profileData.linkedinUrl}')),
+                      SnackBar(
+                        content: Text(
+                          'Open LinkedIn: ${_profileData.linkedinUrl}',
+                        ),
+                      ),
                     );
                   },
                 ),
                 IconButton(
-                  icon: const FaIcon(FontAwesomeIcons.instagram,
-                      color: Color(0xFFE1306C), size: 26),
+                  icon: const FaIcon(
+                    FontAwesomeIcons.instagram,
+                    color: Color(0xFFE1306C),
+                    size: 26,
+                  ),
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Open Instagram: ${_profileData.instagramUrl}')),
+                      SnackBar(
+                        content: Text(
+                          'Open Instagram: ${_profileData.instagramUrl}',
+                        ),
+                      ),
                     );
                   },
                 ),
                 IconButton(
-                  icon: const Icon(Icons.email, color: Colors.blueGrey, size: 26),
+                  icon: const Icon(
+                    Icons.email,
+                    color: Colors.blueGrey,
+                    size: 26,
+                  ),
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text('Email: ${_profileData.email}')),
@@ -286,7 +243,11 @@ class _UserProfilepageState extends State<UserProfilepage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildInfoTile(Icons.business_center, "Experience", _profileData.experience),
+          _buildInfoTile(
+            Icons.business_center,
+            "Experience",
+            _profileData.experience,
+          ),
           _buildInfoTile(Icons.handyman, "Skills", _profileData.skills),
           const SizedBox(height: 12),
           const Text(
@@ -302,7 +263,11 @@ class _UserProfilepageState extends State<UserProfilepage> {
             ),
             child: Text(
               _profileData.bio,
-              style: const TextStyle(fontSize: 16, height: 1.4, color: Colors.black87),
+              style: const TextStyle(
+                fontSize: 16,
+                height: 1.4,
+                color: Colors.black87,
+              ),
               textAlign: TextAlign.justify,
             ),
           ),

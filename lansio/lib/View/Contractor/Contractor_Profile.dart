@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 //import 'package:lansio/View/Cotractor/edit_Contractor_Profile.dart';
 import 'package:lansio/View/Contractor/Edit_Contractor_Profile.dart';
 
@@ -64,7 +64,7 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
     ],
   );
 
-  void _updateProfile(ContractorProfile updatedProfile) {
+  void updateProfile(ContractorProfile updatedProfile) {
     setState(() {
       _profileData = updatedProfile;
       // You would typically save this to a database here

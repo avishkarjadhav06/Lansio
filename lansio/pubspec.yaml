@@ -1,23 +1,27 @@
 name: lansio
 description: "A new Flutter project."
-publish_to: 'none' 
+publish_to: 'none'
 version: 1.0.0+1
 
 environment:
- sdk: ">=3.8.0 <4.0.0"
+  sdk: ">=3.8.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
   firebase_auth: ^5.7.0
+  intl: ^0.20.2
   shared_preferences: ^2.5.3
   firebase_core: ^3.15.2
   google_fonts: ^6.3.2
-  # image_picker: ^1.2.0  
   image_picker: ^1.2.0
-  intl: ^0.20.2
+  introduction_screen: ^4.0.0
   font_awesome_flutter: ^10.9.1
+  cloud_firestore: ^5.6.12
+  permission_handler: ^12.0.1
+  flutter_sound: ^9.28.0
+  file_picker: ^10.3.3
 
 dev_dependencies:
   flutter_test:
@@ -29,5 +33,15 @@ flutter:
   assets:
     - assets/signupbackground.png
     - assets/userprofile.jpeg
-
-  
+    - assets/loginbg.jpg
+    - assets/onboarding1.png
+    - assets/onboarding2.webp
+    - assets/onboarding3.png
+    - assets/homepg.jpg
+    - assets/farmhouse.jpg
+    - assets/project.jpeg
+    - assets/vertical.jpeg
+    - assets/construction.jpg
+    - assets/contractor.webp
+    - assets/user.png
+    - assets/worker.jpg

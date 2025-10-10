@@ -1,11 +1,13 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:lansio/View/User/ChatPage.dart';
+import 'package:lansio/View/LoginPage.dart';
+import 'package:lansio/View/SnackbarScreen.dart';
 import 'package:lansio/View/User/ExplorePage.dart';
-import 'package:lansio/View/User/HomePage.dart';
-import 'package:lansio/View/Menu_Drawer.dart';
+import 'package:lansio/View/User/User_Chat_Page.dart';
+import 'package:lansio/View/User/User_Notification_page.dart';
 import 'package:lansio/View/User/User_ProfilePage.dart';
+import 'package:lansio/View/User/user_Homepage.dart';
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});
@@ -16,51 +18,46 @@ class BottomNavBar extends StatefulWidget {
 
 class _BottommNavigationBarState extends State<BottomNavBar> {
   int currentSelectedIndex = 0;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: MenuDrawer(),
+      backgroundColor: const Color(0xFFECF2EC),
       appBar: PreferredSize(
-        preferredSize: Size.fromHeight(40),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: AppBar(
-            // 1. Set the background color to transparent
-            backgroundColor: Colors.transparent,
-            // 2. Remove the shadow (elevation)
-            elevation: 0,
-
-            // 3. Use the flexibleSpace property for the gradient
-            flexibleSpace: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: <Color>[
-                    Color.fromARGB(255, 178, 202, 118), // A light green
-                     Color.fromARGB(255, 70, 124, 70),
-                      // A darker green
-                  ],
-                ),
-              ),
+        preferredSize: const Size.fromHeight(50),
+        child: AppBar(
+          backgroundColor: const Color.fromARGB(255, 185, 250, 187),
+          elevation: 0,
+          centerTitle: true,
+          title: Text(
+            getPageTitle(currentSelectedIndex),
+            style: const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+              color: Colors.black,
             ),
           ),
+          actions: getPageActions(currentSelectedIndex),
         ),
       ),
       body: pages(currentSelectedIndex),
       bottomNavigationBar: ClipRRect(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.green.shade200,
+          backgroundColor: const Color.fromARGB(255, 185, 250, 187),
           currentIndex: currentSelectedIndex,
           selectedItemColor: const Color.fromARGB(255, 1, 99, 4),
           unselectedItemColor: const Color.fromARGB(255, 131, 131, 131),
           onTap: (value) {
-            currentSelectedIndex = value;
-            setState(() {});
+            setState(() {
+              currentSelectedIndex = value;
+            });
           },
-          items: [
+          items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.home, size: 30),
               label: "Home",
@@ -69,7 +66,6 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
               icon: Icon(Icons.search_outlined, size: 30),
               label: "Explore",
             ),
-
             BottomNavigationBarItem(
               icon: Icon(Icons.messenger_outline_sharp, size: 30),
               label: "Messages",
@@ -84,22 +80,117 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
     );
   }
 
-  pages(int currentSelectedIndex) {
-    switch (currentSelectedIndex) {
+  // Return the page widget for each tab
+  Widget pages(int index) {
+    switch (index) {
       case 0:
-        return Homepage();
-
+        return const Homepage();
       case 1:
-        return Explorepage();
-
+        return const Explorepage();
       case 2:
-        return ChatPage();
-
+        return const UserChatPage();
       case 3:
-        return UserProfilepage();
-
+        return const UserProfilepage();
       default:
         return Container();
     }
+  }
+
+  // Return the title for each page
+  String getPageTitle(int index) {
+    switch (index) {
+      case 0:
+        return "LandConnect";
+      case 1:
+        return "Explore";
+      case 2:
+        return "Messages";
+      case 3:
+        return "Profile";
+      default:
+        return "";
+    }
+  }
+
+  // Return AppBar actions depending on page
+  List<Widget>? getPageActions(int index) {
+    if (index == 0) {
+      // Home page: add notification icon
+      return [
+        IconButton(
+          icon: const Icon(Icons.notifications_none, color: Colors.black),
+          onPressed: () {
+            // Handle notification tap
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) {
+                  return UserNotificationPage();
+                },
+              ),
+            );
+          },
+        ),
+      ];
+    } else if (index == 3) {
+      // Profile page: settings menu
+      return [
+        IconButton(
+          icon: const Icon(Icons.settings_outlined, color: Colors.black),
+          onPressed: () => _showSettingsMenu(),
+        ),
+      ];
+    }
+    return null; // no actions for other pages
+  }
+
+  // Settings menu for Profile page
+  void _showSettingsMenu() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.settings, color: Colors.blueGrey),
+                title: const Text("Account Settings"),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const UserProfilepage(),
+                    ),
+                  );
+                },
+              ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.logout, color: Colors.redAccent),
+                title: const Text("Logout"),
+                onTap: () {
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return Loginpage();
+                      },
+                    ),
+                    (route) => false,
+                  );
+                  Snackbarscreen().showCustomSnackBar(
+                    context,
+                    "Log Out Successful",
+                    bgColor: Colors.green,
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

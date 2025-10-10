@@ -35,7 +35,8 @@ class WorkerHomePage extends StatefulWidget {
   const WorkerHomePage({super.key});
 
   @override
-  _WorkerHomePageState createState() => _WorkerHomePageState();
+  @override
+  State<WorkerHomePage> createState() => _WorkerHomePageState();
 }
 
 class _WorkerHomePageState extends State<WorkerHomePage> {

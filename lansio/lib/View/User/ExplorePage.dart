@@ -121,7 +121,6 @@ class _ExplorepageState extends State<Explorepage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -219,19 +218,29 @@ class _ExplorepageState extends State<Explorepage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item['name'],
-                      style:
-                          const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  Text(item['type'],
-                      style: const TextStyle(color: Colors.black54, fontSize: 14)),
-                  Text(item['address'],
-                      style: const TextStyle(color: Colors.black54, fontSize: 13)),
+                  Text(
+                    item['name'],
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    item['type'],
+                    style: const TextStyle(color: Colors.black54, fontSize: 14),
+                  ),
+                  Text(
+                    item['address'],
+                    style: const TextStyle(color: Colors.black54, fontSize: 13),
+                  ),
                   const SizedBox(height: 5),
                   Row(
                     children: [
                       Icon(Icons.star, color: Colors.amber, size: 18),
-                      Text(item['rating'].toString(),
-                          style: const TextStyle(color: Colors.black54)),
+                      Text(
+                        item['rating'].toString(),
+                        style: const TextStyle(color: Colors.black54),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -249,8 +258,9 @@ class _ExplorepageState extends State<Explorepage>
                                 });
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor:
-                                    connected ? Colors.white : Colors.green.shade700,
+                                backgroundColor: connected
+                                    ? Colors.white
+                                    : Colors.green.shade700,
                                 side: connected
                                     ? BorderSide(color: Colors.green.shade700)
                                     : BorderSide.none,
@@ -261,8 +271,9 @@ class _ExplorepageState extends State<Explorepage>
                               child: Text(
                                 connected ? "Connected" : "Connect",
                                 style: TextStyle(
-                                  color:
-                                      connected ? Colors.green.shade700 : Colors.white,
+                                  color: connected
+                                      ? Colors.green.shade700
+                                      : Colors.white,
                                 ),
                               ),
                             );
@@ -318,27 +329,36 @@ class _ExplorepageState extends State<Explorepage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item['name'],
-                      style:
-                          const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  Text(item['type'],
-                      style: const TextStyle(color: Colors.black54, fontSize: 14)),
-                  Text(item['address'],
-                      style: const TextStyle(color: Colors.black54, fontSize: 13)),
+                  Text(
+                    item['name'],
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    item['type'],
+                    style: const TextStyle(color: Colors.black54, fontSize: 14),
+                  ),
+                  Text(
+                    item['address'],
+                    style: const TextStyle(color: Colors.black54, fontSize: 13),
+                  ),
                   const SizedBox(height: 5),
                   Row(
                     children: [
                       Icon(Icons.star, color: Colors.amber, size: 18),
-                      Text(item['rating'].toString(),
-                          style: const TextStyle(color: Colors.black54)),
+                      Text(
+                        item['rating'].toString(),
+                        style: const TextStyle(color: Colors.black54),
+                      ),
                     ],
                   ),
                 ],
               ),
             ),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: statusColor,
                 borderRadius: BorderRadius.circular(10),
@@ -347,7 +367,7 @@ class _ExplorepageState extends State<Explorepage>
                 item['status'],
                 style: const TextStyle(color: Colors.white),
               ),
-            )
+            ),
           ],
         ),
       ),
@@ -362,8 +382,11 @@ class _ExplorepageState extends State<Explorepage>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.chat_bubble_outline,
-                size: 60, color: Colors.green),
+            const Icon(
+              Icons.chat_bubble_outline,
+              size: 60,
+              color: Colors.green,
+            ),
             const SizedBox(height: 10),
             const Text(
               "Upload your land or room photo to get AI-based design suggestions!",
