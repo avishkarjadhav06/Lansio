@@ -1,5 +1,3 @@
-// ignore_for_file: file_names
-
 import 'package:flutter/material.dart';
 import 'package:lansio/View/LoginPage.dart';
 import 'package:lansio/View/SnackbarScreen.dart';

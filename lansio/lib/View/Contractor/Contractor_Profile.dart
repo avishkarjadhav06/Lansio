@@ -192,27 +192,7 @@ class _ContractorProfileScreenState extends State<ContractorProfileScreen> {
                 ),
               ),
 
-              // >>> START OF NEW CODE: SETTINGS BUTTON <<<
-              Positioned(
-                top: 8,
-                right: 8,
-                child: SafeArea(
-                  child: IconButton(
-                    icon: const Icon(
-                      Icons.settings_accessibility_outlined,
-                      color: Colors.white, // White icon for contrast on cover
-                      size: 28,
-                    ),
-                    onPressed:(){
 
-                    },
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.black.withOpacity(0.3),
-                    ),
-                  ),
-                ),
-              ),
-              // >>> END OF NEW CODE: SETTINGS BUTTON <<<
 
 
               // 2. Profile Picture and Edit Button (Positioned for overlap)
