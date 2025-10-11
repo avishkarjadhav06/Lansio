@@ -169,7 +169,7 @@ class _LoginscreenState extends State<Loginpage> {
       body: Stack(
         children: [
           SizedBox.expand(
-            child: Image.asset("Assets/images/loginbg.jpeg", fit: BoxFit.cover),
+            child: Image.asset("assets/loginbg.jpg", fit: BoxFit.cover),
           ),
           Center(
             child: SingleChildScrollView(
