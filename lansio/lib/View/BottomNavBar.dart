@@ -1,13 +1,11 @@
-// ignore_for_file: file_names
-
 import 'package:flutter/material.dart';
 import 'package:lansio/View/LoginPage.dart';
 import 'package:lansio/View/SnackbarScreen.dart';
 import 'package:lansio/View/User/ExplorePage.dart';
 import 'package:lansio/View/User/User_Chat_Page.dart';
-import 'package:lansio/View/user/User_Notification_page.dart';
-import 'package:lansio/View/user/User_ProfilePage.dart';
-import 'package:lansio/View/user/user_Homepage.dart';
+import 'package:lansio/View/User/User_Notification_page.dart';
+import 'package:lansio/View/User/User_ProfilePage.dart';
+import 'package:lansio/View/User/user_Homepage.dart';
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});

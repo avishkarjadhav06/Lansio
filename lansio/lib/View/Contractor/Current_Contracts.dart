@@ -37,16 +37,7 @@ class _ContractDetailsState extends State<CurrentContracts> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF2F5F2),
-      appBar: AppBar(
-        title: const Text(
-          'Current Contracts',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
-        ),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        elevation: 1,
-        iconTheme: const IconThemeData(color: Colors.black),
-      ),
+      
       body: Padding(
         padding: const EdgeInsets.all(12.0),
         child: ListView.builder(

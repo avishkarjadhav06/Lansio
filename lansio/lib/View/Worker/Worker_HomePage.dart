@@ -1,37 +1,40 @@
-
-
-
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return MaterialApp(
-//       title: 'Worker Home Page',
-//       theme: ThemeData(
-//         primaryColor: const Color(0xFF4CAF50), // Main green
-//         hintColor: Colors.white,
-//         scaffoldBackgroundColor: const Color(0xFFE8F5E9), // Light greenish background
-//         fontFamily: 'Roboto',
-//         appBarTheme: const AppBarTheme(
-//           backgroundColor: Color(0xFF4CAF50),
-//           foregroundColor: Color.fromARGB(232, 249, 248, 248),
-//         ),
-//         cardTheme: CardThemeData(
-//           color: Colors.white.withOpacity(0.95),
-//           elevation: 5,
-//           margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-//           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-//         ),
-//       ),
-//       home: WorkerHomePage(),
-//     );
-//   }
-// }
-
 import 'package:flutter/material.dart';
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Worker Home Page',
+      theme: ThemeData(
+        primaryColor: const Color(0xFF4CAF50), // Main green
+        hintColor: Colors.white,
+        scaffoldBackgroundColor: const Color(0xFFE8F5E9), // Light greenish background
+        fontFamily: 'Roboto',
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF4CAF50),
+          foregroundColor: Color.fromARGB(232, 249, 248, 248),
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white.withOpacity(0.95),
+          elevation: 5,
+          margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+      home: WorkerHomePage(),
+    );
+  }
+}
 
 class WorkerHomePage extends StatefulWidget {
   const WorkerHomePage({super.key});
 
+  @override
   @override
   State<WorkerHomePage> createState() => _WorkerHomePageState();
 }
