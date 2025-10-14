@@ -1,248 +1,254 @@
 import 'package:flutter/material.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:flutter_sound/flutter_sound.dart';
-import 'package:permission_handler/permission_handler.dart';
 
-class UserNotificationPage extends StatefulWidget {
-  final String contactName;
-  final String contactImage;
-
-  const UserNotificationPage({
-    super.key,
-    this.contactName = "Contractor Name",
-    this.contactImage = "assets/userprofile.jpeg",
-  });
+class UserNotificationsPage extends StatefulWidget {
+  const UserNotificationsPage({super.key});
 
   @override
-  State<UserNotificationPage> createState() => _ChatPageState();
+  State<UserNotificationsPage> createState() => _UserNotificationsPageState();
 }
 
-class _ChatPageState extends State<UserNotificationPage> {
-  final List<Map<String, dynamic>> messages = [
+class _UserNotificationsPageState extends State<UserNotificationsPage> {
+  final Color customGreen = const Color.fromARGB(255, 185, 250, 187);
+  final Color darkGreen = const Color.fromARGB(255, 46, 151, 58);
+
+  late List<Map<String, dynamic>> notifications = [
     {
-      'text': 'Hello! I need help with landscaping.',
-      'sent': false,
-      'time': '10:00 AM'
+      'avatar': Icons.person,
+      'avatarColor': Colors.blue[300]!,
+      'title': "New message from Sarah Chen",
+      'subtitle': "Hey, did you get the floor plans?",
+      'time': "10 min ago",
+      'isRead': false,
     },
-    {'text': 'Sure! I can assist you.', 'sent': true, 'time': '10:01 AM'},
-    {'text': 'When can we start?', 'sent': false, 'time': '10:02 AM'},
+    {
+      'avatar': Icons.build,
+      'avatarColor': darkGreen,
+      'title': "Project Update: Kitchen Remodel",
+      'subtitle': "Your project timeline has been updated.",
+      'time': "30 hour ago",
+      'isRead': false,
+    },
+    {
+      'avatar': Icons.engineering,
+      'avatarColor': Colors.orange[300]!,
+      'title': "New design draft from Alex",
+      'subtitle': "He uploaded a new 3D model.",
+      'time': "10 hour ago",
+      'isRead': false,
+    },
+    {
+      'avatar': Icons.person,
+      'avatarColor': Colors.blue[300]!,
+      'title': "Payment Received",
+      'subtitle': "Invoice #2023-005 has been paid",
+      'time': "1 day ago",
+      'isRead': true,
+    },
+    {
+      'avatar': Icons.done,
+      'avatarColor': darkGreen,
+      'title': "Meeting Confirmed",
+      'subtitle': "Invoice #2023-005 has been paid",
+      'time': "2 days ago",
+      'isRead': true,
+    },
+    {
+      'avatar': Icons.calendar_today_rounded,
+      'avatarColor': customGreen,
+      'title': "Meeting Reminder",
+      'subtitle': "Don't forget tomorrow's site visit",
+      'time': "3 days ago",
+      'isRead': true,
+    },
+    {
+      'avatar': Icons.design_services,
+      'avatarColor': Colors.purple[300]!,
+      'title': "New design suggestion available",
+      'subtitle': "Check out the latest layout for your project",
+      'time': "5 min ago",
+      'isRead': false,
+    },
+    {
+      'avatar': Icons.warning_amber,
+      'avatarColor': Colors.red[400]!,
+      'title': "Payment Overdue",
+      'subtitle': "Invoice #2023-008 is pending",
+      'time': "6 hours ago",
+      'isRead': false,
+    },
+    {
+      'avatar': Icons.person_add,
+      'avatarColor': Colors.teal[400]!,
+      'title': "Worker John Doe connected",
+      'subtitle': "You are now connected for the landscaping project",
+      'time': "Yesterday",
+      'isRead': true,
+    },
   ];
 
-  final TextEditingController _messageController = TextEditingController();
-
-  final ImagePicker _picker = ImagePicker();
-
-  FlutterSoundRecorder? _recorder;
-  bool _isRecording = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _recorder = FlutterSoundRecorder();
-    _openRecorder();
-  }
-
-  Future<void> _openRecorder() async {
-    await _recorder!.openRecorder();
-    await Permission.microphone.request();
-  }
-
-  @override
-  void dispose() {
-    _messageController.dispose();
-    _recorder!.closeRecorder();
-    _recorder = null;
-    super.dispose();
-  }
-
-  void _sendMessage({String? text}) {
-    final msgText = text ?? _messageController.text.trim();
-    if (msgText.isEmpty) return;
-
+  void markAsRead(int index) {
     setState(() {
-      messages.add({
-        'text': msgText,
-        'sent': true,
-        'time': 'Now',
-      });
-      _messageController.clear();
+      notifications[index]['isRead'] = true;
     });
   }
 
-  Future<void> _pickImage() async {
-    final XFile? pickedFile =
-        await _picker.pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      _sendMessage(text: "📷 Image: ${pickedFile.name}");
-    }
-  }
-
-  Future<void> _pickAttachment() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles();
-    if (result != null) {
-      _sendMessage(text: "📎 File: ${result.files.single.name}");
-    }
-  }
-
-  Future<void> _recordVoice() async {
-    if (_isRecording) {
-      final path = await _recorder!.stopRecorder();
-      setState(() => _isRecording = false);
-      if (path != null) _sendMessage(text: "🎤 Voice Message: $path");
-    } else {
-      await _recorder!.startRecorder(toFile: 'audio${DateTime.now()}.aac');
-      setState(() => _isRecording = true);
-    }
+  void deleteNotification(int index) {
+    setState(() {
+      notifications.removeAt(index);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final double fontSize = MediaQuery.of(context).size.width > 380 ? 18 : 16;
-    final double smallFontSize = MediaQuery.of(context).size.width > 380 ? 12 : 10;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFECF2EC),
       appBar: AppBar(
-        backgroundColor: Colors.green.shade600,
+        backgroundColor: const Color(0xFFECF2EC),
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Row(
-          children: [
-            CircleAvatar(
-              backgroundImage: NetworkImage(widget.contactImage),
-              radius: 18,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                widget.contactName,
-                style: const TextStyle(fontSize: 18),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+        centerTitle: true,
+        title: Text(
+          'Notifications',
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.info_outline, color: Colors.white),
+            icon: Icon(Icons.settings, color: darkGreen),
             onPressed: () {},
           ),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Chat Messages
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.all(12),
-                itemCount: messages.length,
-                itemBuilder: (context, index) {
-                  final msg = messages[index];
-                  return Align(
-                    alignment:
-                        msg['sent'] ? Alignment.centerRight : Alignment.centerLeft,
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(vertical: 6),
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width * 0.74),
-                      decoration: BoxDecoration(
-                        color: msg['sent']
-                            ? Colors.green.shade300
-                            : Colors.grey.shade100,
-                        borderRadius: BorderRadius.only(
-                          topLeft: const Radius.circular(14),
-                          topRight: const Radius.circular(14),
-                          bottomLeft: Radius.circular(msg['sent'] ? 14 : 0),
-                          bottomRight: Radius.circular(msg['sent'] ? 0 : 14),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 2,
-                            offset: const Offset(1, 1),
-                          )
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            msg['text'],
-                            style: TextStyle(
-                              color: Colors.black87,
-                              fontSize: fontSize,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            msg['time'],
-                            style: TextStyle(
-                                color: Colors.black45, fontSize: smallFontSize),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
+      body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        children: [
+          // Mark all as read button
+          Row(
+            children: [
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: customGreen,
+                  foregroundColor: darkGreen,
+                  elevation: 1,
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                ),
+                onPressed: () {
+                  setState(() {
+                    for (var notif in notifications) {
+                      notif['isRead'] = true;
+                    }
+                  });
                 },
+                child: Row(
+                  children: [
+                    const Text('Mark all as read'),
+                    const SizedBox(width: 8),
+                    CircleAvatar(
+                      radius: 12,
+                      backgroundColor: darkGreen,
+                      child: Text(
+                        notifications
+                            .where((n) => !n['isRead'])
+                            .length
+                            .toString(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-
-            // Input Area
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              color: Colors.green.shade50,
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.image_outlined, color: Colors.green),
-                    onPressed: _pickImage,
+            ],
+          ),
+          const SizedBox(height: 18),
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: notifications.length,
+            itemBuilder: (context, index) {
+              final notif = notifications[index];
+              return Dismissible(
+                key: UniqueKey(),
+                direction: DismissDirection.startToEnd,
+                onDismissed: (_) => deleteNotification(index),
+                background: Container(
+                  padding: const EdgeInsets.only(left: 16),
+                  alignment: Alignment.centerLeft,
+                  decoration: BoxDecoration(
+                    color: Colors.red[400],
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.attach_file, color: Colors.green),
-                    onPressed: _pickAttachment,
-                  ),
-                  IconButton(
-                    icon: Icon(_isRecording ? Icons.stop : Icons.mic_none,
-                        color: Colors.green),
-                    onPressed: _recordVoice,
-                  ),
-                  Expanded(
-                    child: TextField(
-                      controller: _messageController,
-                      style: TextStyle(fontSize: fontSize),
-                      decoration: InputDecoration(
-                        hintText: 'Type a message...',
-                        hintStyle: TextStyle(fontSize: fontSize - 1),
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 9),
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(25),
-                          borderSide: BorderSide.none,
+                  child: const Icon(Icons.delete, color: Colors.white),
+                ),
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 500),
+                  opacity: 1.0,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: notif['isRead'] ? Colors.white : customGreen,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: notif['isRead'] ? Colors.grey[300]! : darkGreen,
+                        width: notif['isRead'] ? 0.7 : 1.2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: customGreen.withOpacity(0.19),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => markAsRead(index),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: notif['avatarColor'],
+                          child: Icon(notif['avatar'], color: Colors.white),
+                        ),
+                        title: Text(
+                          notif['title'],
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: darkGreen,
+                          ),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              notif['subtitle'],
+                              style: TextStyle(color: Colors.grey[700]),
+                            ),
+                            if ((notif['time'] ?? '').isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4.0),
+                                child: Text(
+                                  notif['time'],
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: _sendMessage,
-                    child: CircleAvatar(
-                      backgroundColor: Colors.green.shade600,
-                      child: const Icon(Icons.send, color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

@@ -1,6 +1,7 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
+import 'package:lansio/View/User/ExplorePage.dart';
 
 class Homepage extends StatefulWidget {
   const Homepage({super.key});
@@ -106,17 +107,41 @@ class _HomepageState extends State<Homepage> {
                     _buildActionCard(
                       Icons.nature,
                       "Find\nContractors",
-                      Colors.white,
+                      const Color.fromARGB(255, 123, 214, 138),
+                      () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                Explorepage(initialTabIndex: 0),
+                          ),
+                        );
+                      },
                     ),
                     _buildActionCard(
                       Icons.construction,
                       "Hire\nWorkers",
-                      Colors.white,
+                      const Color.fromARGB(255, 194, 155, 155),
+                      () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                Explorepage(initialTabIndex: 1),
+                          ),
+                        );
+                      },
                     ),
                     _buildActionCard(
                       Icons.post_add,
-                      "Post\nYour Project",
-                      const Color.fromARGB(255, 228, 235, 228),
+                      "Create\nYour Design",
+                      const Color.fromARGB(255, 191, 201, 191),
+                      () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                Explorepage(initialTabIndex: 3),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -157,35 +182,44 @@ class _HomepageState extends State<Homepage> {
   }
 
   // Action Card Widget
-  Widget _buildActionCard(IconData icon, String title, Color color) {
-    return Container(
-      width: 105,
-      height: 100,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 6,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 28, color: Colors.green.shade800),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.black87,
-              fontWeight: FontWeight.bold,
+  Widget _buildActionCard(
+    IconData icon,
+    String title,
+    Color color,
+    VoidCallback onTap,
+  ) {
+    return InkWell(
+      onTap: onTap,
+
+      child: Container(
+        width: 105,
+        height: 100,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 6,
+              offset: const Offset(0, 3),
             ),
-          ),
-        ],
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 28, color: Colors.green.shade800),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.black87,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

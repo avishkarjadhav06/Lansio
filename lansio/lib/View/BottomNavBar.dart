@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:lansio/Controller/LoginPageController.dart';
 import 'package:lansio/View/LoginPage.dart';
 import 'package:lansio/View/SnackbarScreen.dart';
 import 'package:lansio/View/User/ExplorePage.dart';
-import 'package:lansio/View/User/User_Chat_Page.dart';
+import 'package:lansio/View/User/User_Message.dart';
 import 'package:lansio/View/User/User_Notification_page.dart';
 import 'package:lansio/View/User/User_ProfilePage.dart';
 import 'package:lansio/View/User/user_Homepage.dart';
@@ -24,8 +25,21 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(50),
         child: AppBar(
-          backgroundColor: const Color.fromARGB(255, 185, 250, 187),
+          backgroundColor: Colors.transparent,
           elevation: 0,
+          flexibleSpace: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: <Color>[
+                  Color.fromARGB(255, 90, 161, 75), // A light green
+                  Color.fromARGB(255, 70, 227, 78), // A darker green
+                ],
+              ),
+            ),
+          ),
+
           centerTitle: true,
           title: Text(
             getPageTitle(currentSelectedIndex),
@@ -46,7 +60,7 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
         ),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
-          backgroundColor: const Color.fromARGB(255, 185, 250, 187),
+          backgroundColor: const Color.fromARGB(255, 118, 222, 98),
           currentIndex: currentSelectedIndex,
           selectedItemColor: const Color.fromARGB(255, 1, 99, 4),
           unselectedItemColor: const Color.fromARGB(255, 131, 131, 131),
@@ -78,17 +92,16 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
     );
   }
 
-  // Return the page widget for each tab
   Widget pages(int index) {
     switch (index) {
       case 0:
         return const Homepage();
       case 1:
-        return const Explorepage();
+        return const Explorepage(initialTabIndex: 0);
       case 2:
-        return const UserChatPage();
+        return const MessagesPage();
       case 3:
-        return const UserProfilepage();
+        return UserProfilePage();
       default:
         return Container();
     }
@@ -122,7 +135,7 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) {
-                  return UserNotificationPage();
+                  return UserNotificationsPage();
                 },
               ),
             );
@@ -159,9 +172,7 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const UserProfilepage(),
-                    ),
+                    MaterialPageRoute(builder: (context) => UserProfilePage()),
                   );
                 },
               ),
@@ -170,6 +181,7 @@ class _BottommNavigationBarState extends State<BottomNavBar> {
                 leading: const Icon(Icons.logout, color: Colors.redAccent),
                 title: const Text("Logout"),
                 onTap: () {
+                  Logincontroller().clearSharedPref();
                   Navigator.of(context).pushAndRemoveUntil(
                     MaterialPageRoute(
                       builder: (context) {

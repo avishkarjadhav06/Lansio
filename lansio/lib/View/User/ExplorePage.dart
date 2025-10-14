@@ -2,7 +2,8 @@
 import 'package:flutter/material.dart';
 
 class Explorepage extends StatefulWidget {
-  const Explorepage({super.key});
+  final int initialTabIndex;
+  const Explorepage({super.key, required this.initialTabIndex});
 
   @override
   State<Explorepage> createState() => _ExplorepageState();
@@ -11,6 +12,8 @@ class Explorepage extends StatefulWidget {
 class _ExplorepageState extends State<Explorepage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+
+  late int _selectedIndex;
 
   // List of Contractors
   final List<Map<String, dynamic>> contractors = [
@@ -114,8 +117,10 @@ class _ExplorepageState extends State<Explorepage>
 
   @override
   void initState() {
-    _tabController = TabController(length: 4, vsync: this);
     super.initState();
+    _selectedIndex = widget.initialTabIndex;
+    _tabController = TabController(length: 4, vsync: this);
+    _tabController.index = widget.initialTabIndex;
   }
 
   @override

@@ -35,20 +35,18 @@ class _ContractorBottomNavigationState
           child: AppBar(
             centerTitle: true,
             title: Text(title[currentSelectedIndex],style: TextStyle(fontWeight: FontWeight.w600,color: Color.fromARGB(255, 255, 255, 255)),),
-            // 1. Set the background color to transparent
+           
             backgroundColor: Colors.transparent,
-            // 2. Remove the shadow (elevation)
+           
             elevation: 0,
-
-            // 3. Use the flexibleSpace property for the gradient
             flexibleSpace: Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: <Color>[
-                    Color.fromARGB(255, 90, 161, 75), // A light green
-                    Color.fromARGB(255, 70, 227, 78), // A darker green
+                    Color.fromARGB(255, 90, 161, 75), 
+                    Color.fromARGB(255, 70, 227, 78), 
                   ],
                 ),
               ),
@@ -61,7 +59,7 @@ class _ContractorBottomNavigationState
         borderRadius: BorderRadiusGeometry.circular(30),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
-          backgroundColor: Color.fromARGB(255, 190, 241, 163),
+          backgroundColor: const Color.fromARGB(255, 118, 222, 98),
           currentIndex: currentSelectedIndex,
           selectedItemColor: const Color.fromARGB(255, 1, 99, 4),
           unselectedItemColor: const Color.fromARGB(255, 131, 131, 131),

@@ -31,6 +31,8 @@ class _SplashscreenState extends State<Splashscreen> {
     Logincontroller logincontrollerobj = Logincontroller();
     await logincontrollerobj.getSharedPrefData();
 
+    
+
 
     if (!logincontrollerobj.isOnboardingSeen) {
       Navigator.of(context).pushReplacement(

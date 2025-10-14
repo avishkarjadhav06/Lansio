@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:flutter_sound/flutter_sound.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class UserChatPage extends StatefulWidget {
   final String contactName;
@@ -15,44 +13,26 @@ class UserChatPage extends StatefulWidget {
   });
 
   @override
-  State<UserChatPage> createState() => _ChatPageState();
+  State<UserChatPage> createState() => _UserChatPageState();
 }
 
-class _ChatPageState extends State<UserChatPage> {
+class _UserChatPageState extends State<UserChatPage> {
   final List<Map<String, dynamic>> messages = [
     {
       'text': 'Hello! I need help with landscaping.',
       'sent': false,
-      'time': '10:00 AM',
+      'time': '10:00 AM'
     },
     {'text': 'Sure! I can assist you.', 'sent': true, 'time': '10:01 AM'},
     {'text': 'When can we start?', 'sent': false, 'time': '10:02 AM'},
   ];
 
   final TextEditingController _messageController = TextEditingController();
-
   final ImagePicker _picker = ImagePicker();
-
-  FlutterSoundRecorder? _recorder;
-  bool _isRecording = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _recorder = FlutterSoundRecorder();
-    _openRecorder();
-  }
-
-  Future<void> _openRecorder() async {
-    await _recorder!.openRecorder();
-    await Permission.microphone.request();
-  }
 
   @override
   void dispose() {
     _messageController.dispose();
-    _recorder!.closeRecorder();
-    _recorder = null;
     super.dispose();
   }
 
@@ -61,15 +41,18 @@ class _ChatPageState extends State<UserChatPage> {
     if (msgText.isEmpty) return;
 
     setState(() {
-      messages.add({'text': msgText, 'sent': true, 'time': 'Now'});
+      messages.add({
+        'text': msgText,
+        'sent': true,
+        'time': 'Now',
+      });
       _messageController.clear();
     });
   }
 
   Future<void> _pickImage() async {
-    final XFile? pickedFile = await _picker.pickImage(
-      source: ImageSource.gallery,
-    );
+    final XFile? pickedFile =
+        await _picker.pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
       _sendMessage(text: "📷 Image: ${pickedFile.name}");
     }
@@ -82,27 +65,16 @@ class _ChatPageState extends State<UserChatPage> {
     }
   }
 
-  Future<void> _recordVoice() async {
-    if (_isRecording) {
-      final path = await _recorder!.stopRecorder();
-      setState(() => _isRecording = false);
-      if (path != null) _sendMessage(text: "🎤 Voice Message: $path");
-    } else {
-      await _recorder!.startRecorder(toFile: 'audio${DateTime.now()}.aac');
-      setState(() => _isRecording = true);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final double fontSize = MediaQuery.of(context).size.width > 380 ? 18 : 16;
-    final double smallFontSize = MediaQuery.of(context).size.width > 380
-        ? 12
-        : 10;
+    final double smallFontSize =
+        MediaQuery.of(context).size.width > 380 ? 12 : 10;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.green.shade600,
+        backgroundColor: Colors.green.shade700,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
@@ -111,14 +83,16 @@ class _ChatPageState extends State<UserChatPage> {
         title: Row(
           children: [
             CircleAvatar(
-              backgroundImage: NetworkImage(widget.contactImage),
+              backgroundImage: widget.contactImage.startsWith('http')
+                  ? NetworkImage(widget.contactImage)
+                  : AssetImage(widget.contactImage) as ImageProvider,
               radius: 18,
             ),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
                 widget.contactName,
-                style: const TextStyle(fontSize: 18),
+                style: const TextStyle(fontSize: 18, color: Colors.white),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -142,21 +116,17 @@ class _ChatPageState extends State<UserChatPage> {
                 itemBuilder: (context, index) {
                   final msg = messages[index];
                   return Align(
-                    alignment: msg['sent']
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
+                    alignment:
+                        msg['sent'] ? Alignment.centerRight : Alignment.centerLeft,
                     child: Container(
                       margin: const EdgeInsets.symmetric(vertical: 6),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
+                          horizontal: 16, vertical: 10),
                       constraints: BoxConstraints(
-                        maxWidth: MediaQuery.of(context).size.width * 0.74,
-                      ),
+                          maxWidth: MediaQuery.of(context).size.width * 0.74),
                       decoration: BoxDecoration(
                         color: msg['sent']
-                            ? Colors.green.shade300
+                            ? Colors.grey.shade300
                             : Colors.grey.shade100,
                         borderRadius: BorderRadius.only(
                           topLeft: const Radius.circular(14),
@@ -169,7 +139,7 @@ class _ChatPageState extends State<UserChatPage> {
                             color: Colors.black12,
                             blurRadius: 2,
                             offset: const Offset(1, 1),
-                          ),
+                          )
                         ],
                       ),
                       child: Column(
@@ -186,9 +156,7 @@ class _ChatPageState extends State<UserChatPage> {
                           Text(
                             msg['time'],
                             style: TextStyle(
-                              color: Colors.black45,
-                              fontSize: smallFontSize,
-                            ),
+                                color: Colors.black45, fontSize: smallFontSize),
                           ),
                         ],
                       ),
@@ -201,23 +169,26 @@ class _ChatPageState extends State<UserChatPage> {
             // Input Area
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              color: Colors.green.shade50,
+              color: Colors.grey.shade200,
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.image_outlined, color: Colors.green),
+                    icon: const Icon(Icons.image_outlined, color: Colors.grey),
                     onPressed: _pickImage,
                   ),
                   IconButton(
-                    icon: const Icon(Icons.attach_file, color: Colors.green),
+                    icon: const Icon(Icons.attach_file, color: Colors.grey),
                     onPressed: _pickAttachment,
                   ),
+                  // Mic icon (no functionality)
                   IconButton(
-                    icon: Icon(
-                      _isRecording ? Icons.stop : Icons.mic_none,
-                      color: Colors.green,
-                    ),
-                    onPressed: _recordVoice,
+                    icon: const Icon(Icons.mic_none, color: Colors.grey),
+                    onPressed: () {
+                      // Just placeholder, no flutter_sound logic
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Mic pressed")),
+                      );
+                    },
                   ),
                   Expanded(
                     child: TextField(
@@ -227,14 +198,12 @@ class _ChatPageState extends State<UserChatPage> {
                         hintText: 'Type a message...',
                         hintStyle: TextStyle(fontSize: fontSize - 1),
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 9,
-                        ),
+                            horizontal: 14, vertical: 9),
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: Colors.grey.shade100,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(25),
-                          borderSide: BorderSide.none,
+                          borderSide: BorderSide(color: Colors.grey.shade400),
                         ),
                       ),
                     ),
@@ -243,7 +212,7 @@ class _ChatPageState extends State<UserChatPage> {
                   GestureDetector(
                     onTap: _sendMessage,
                     child: CircleAvatar(
-                      backgroundColor: Colors.green.shade600,
+                      backgroundColor: Colors.grey.shade600,
                       child: const Icon(Icons.send, color: Colors.white),
                     ),
                   ),
