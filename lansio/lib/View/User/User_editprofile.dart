@@ -2,20 +2,26 @@ import 'package:flutter/material.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 
-class EditContractorProfile extends StatefulWidget {
+class EditUserProfile extends StatefulWidget {
   final Map<String, dynamic>? profileData;
 
-  const EditContractorProfile({super.key, this.profileData});
+  const EditUserProfile({super.key, this.profileData});
 
   @override
-  State<EditContractorProfile> createState() => _EditContractorProfileState();
+  State<EditUserProfile> createState() => _EditUserProfileState();
 }
 
-class _EditContractorProfileState extends State<EditContractorProfile> {
+class _EditUserProfileState extends State<EditUserProfile> {
   final _formKey = GlobalKey<FormState>();
+
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
-  final TextEditingController _aboutController = TextEditingController();
+  final TextEditingController _bioController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _mobileController = TextEditingController();
+  final TextEditingController _linkedinController = TextEditingController();
+  final TextEditingController _telephoneController = TextEditingController();
+  final TextEditingController _jobInfoController = TextEditingController();
 
   File? _profileImageFile;
   File? _coverImageFile;
@@ -26,60 +32,54 @@ class _EditContractorProfileState extends State<EditContractorProfile> {
     if (widget.profileData != null) {
       _nameController.text = widget.profileData!['name'] ?? '';
       _locationController.text = widget.profileData!['location'] ?? '';
-      _aboutController.text = widget.profileData!['about'] ?? '';
+      _bioController.text = widget.profileData!['bio'] ?? '';
+      _emailController.text = widget.profileData!['email'] ?? '';
+      _mobileController.text = widget.profileData!['mobileNumber'] ?? '';
+      _linkedinController.text = widget.profileData!['linkedin'] ?? '';
+      _telephoneController.text = widget.profileData!['telephone'] ?? '';
+      _jobInfoController.text = widget.profileData!['jobInfo'] ?? '';
 
-      final existingProfileImagePath = widget.profileData!['imagePath'];
-      if (existingProfileImagePath != null) {
-        _profileImageFile = File(existingProfileImagePath);
+      final profilePath = widget.profileData!['profileImage'];
+      if (profilePath != null && profilePath.isNotEmpty) {
+        _profileImageFile = File(profilePath);
       }
 
-      final existingCoverImagePath = widget.profileData!['coverImagePath'];
-      if (existingCoverImagePath != null) {
-        _coverImageFile = File(existingCoverImagePath);
+      final coverPath = widget.profileData!['coverImage'];
+      if (coverPath != null && coverPath.isNotEmpty) {
+        _coverImageFile = File(coverPath);
       }
     }
   }
 
-  Future<void> _pickProfileImage() async {
+  Future<void> _pickImage(bool isProfile) async {
     final picker = ImagePicker();
     final picked = await picker.pickImage(source: ImageSource.gallery);
     if (picked != null) {
       setState(() {
-        _profileImageFile = File(picked.path);
-      });
-    }
-  }
-
-  Future<void> _pickCoverImage() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
-    if (picked != null) {
-      setState(() {
-        _coverImageFile = File(picked.path);
+        if (isProfile) {
+          _profileImageFile = File(picked.path);
+        } else {
+          _coverImageFile = File(picked.path);
+        }
       });
     }
   }
 
   void _saveProfile() {
     if (_formKey.currentState!.validate()) {
-      final Map<String, dynamic> updatedProfile = {
+      final updatedProfile = {
         'name': _nameController.text.trim(),
         'location': _locationController.text.trim(),
-        'about': _aboutController.text.trim(),
-        'imagePath': _profileImageFile?.path,
-        'coverImagePath': _coverImageFile?.path,
+        'bio': _bioController.text.trim(),
+        'email': _emailController.text.trim(),
+        'mobileNumber': _mobileController.text.trim(),
+        'linkedin': _linkedinController.text.trim(),
+        'telephone': _telephoneController.text.trim(),
+        'jobInfo': _jobInfoController.text.trim(),
+        'profileImage': _profileImageFile?.path,
+        'coverImage': _coverImageFile?.path,
       };
-
       Navigator.pop(context, updatedProfile);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: const Color(0xFF4CAF50),
-          content: Text(widget.profileData == null
-              ? 'Profile Created Successfully!'
-              : 'Profile Updated Successfully!'),
-        ),
-      );
     }
   }
 
@@ -87,111 +87,159 @@ class _EditContractorProfileState extends State<EditContractorProfile> {
   void dispose() {
     _nameController.dispose();
     _locationController.dispose();
-    _aboutController.dispose();
+    _bioController.dispose();
+    _emailController.dispose();
+    _mobileController.dispose();
+    _linkedinController.dispose();
+    _telephoneController.dispose();
+    _jobInfoController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final appGreen = const Color.fromARGB(255, 33, 111, 37);
+    final fieldFillColor = Colors.white;
+    final fieldBorderColor = Colors.grey.shade300;
+    final fieldIconColor = Colors.grey.shade700;
+    final sectionCardColor = Colors.grey.shade100;
+    final titleTextColor = Colors.grey.shade900;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
+        elevation: 1,
+        centerTitle: true,
+        leading: IconButton(
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () {
+        Navigator.pop(context); // Go back to previous screen
+      },
+  ),
         title: Text(
           widget.profileData == null ? 'Add Profile' : 'Edit Profile',
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 22),
         ),
-        backgroundColor: const Color(0xFF4CAF50),
+        backgroundColor: appGreen,
         foregroundColor: Colors.white,
-        elevation: 2,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 19),
         child: Form(
           key: _formKey,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // --- Cover Image Picker ---
-              GestureDetector(
-                onTap: _pickCoverImage,
-                child: Container(
-                  height: 150,
-                  decoration: BoxDecoration(
-                    color: Colors.green.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                    image: _coverImageFile != null
-                        ? DecorationImage(
-                            image: FileImage(_coverImageFile!),
-                            fit: BoxFit.cover,
-                          )
-                        : null,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _buildImageCircle(
+                    onTap: () => _pickImage(false),
+                    file: _coverImageFile,
+                    icon: Icons.photo_library,
+                    label: "Cover",
                   ),
-                  child: _coverImageFile == null
-                      ? Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: const [
-                              Icon(Icons.photo_library,
-                                  color: Colors.green, size: 40),
-                              SizedBox(height: 8),
-                              Text(
-                                'Tap to set Cover Image',
-                                style: TextStyle(color: Colors.green),
-                              ),
-                            ],
+                  const SizedBox(width: 30),
+                  _buildImageCircle(
+                    onTap: () => _pickImage(true),
+                    file: _profileImageFile,
+                    icon: Icons.camera_alt,
+                    label: "Profile",
+                  ),
+                ],
+              ),
+              const SizedBox(height: 22),
+              Card(
+                color: sectionCardColor,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        "Personal Info",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: titleTextColor,
+                          fontSize: 17,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _buildTextField(_nameController, 'Full Name', Icons.person, fieldFillColor, fieldBorderColor, fieldIconColor),
+                      const SizedBox(height: 12),
+                      _buildTextField(_jobInfoController, 'Job / Work Info', Icons.work_outline, fieldFillColor, fieldBorderColor, fieldIconColor),
+                      const SizedBox(height: 12),
+                      _buildTextField(_bioController, 'Bio (short one-liner)', Icons.info_outline, fieldFillColor, fieldBorderColor, fieldIconColor, maxLines: 1),
+                      const SizedBox(height: 12),
+                      _buildTextField(_locationController, 'Location', Icons.location_on, fieldFillColor, fieldBorderColor, fieldIconColor),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Card(
+                color: sectionCardColor,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        "Contact & Links",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: titleTextColor,
+                          fontSize: 17,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildTextField(_emailController, 'Email', Icons.email, fieldFillColor, fieldBorderColor, fieldIconColor),
                           ),
-                        )
-                      : null,
-                ),
-              ),
-              const SizedBox(height: 30),
-
-              // --- Profile Picture Picker ---
-              Center(
-                child: GestureDetector(
-                  onTap: _pickProfileImage,
-                  child: CircleAvatar(
-                    radius: 60,
-                    backgroundColor: Colors.green.shade100,
-                    backgroundImage: _profileImageFile != null
-                        ? FileImage(_profileImageFile!)
-                        : null,
-                    child: (_profileImageFile == null)
-                        ? const Icon(Icons.camera_alt,
-                            color: Colors.green, size: 40)
-                        : null,
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _buildTextField(_mobileController, 'Mobile', Icons.phone, fieldFillColor, fieldBorderColor, fieldIconColor),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildTextField(_telephoneController, 'Telephone', Icons.phone_android, fieldFillColor, fieldBorderColor, fieldIconColor),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _buildTextField(_linkedinController, 'LinkedIn URL', Icons.link, fieldFillColor, fieldBorderColor, fieldIconColor),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 25),
-
-              // --- Form Fields ---
-              _buildTextField(_nameController, 'Full Name', Icons.person),
-              const SizedBox(height: 15),
-              _buildTextField(_locationController, 'Location', Icons.location_on),
-              const SizedBox(height: 15),
-              _buildTextField(_aboutController, 'About You / Company',
-                  Icons.info_outline,
-                  maxLines: 4),
-              const SizedBox(height: 30),
-
-              // --- Save Button ---
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4CAF50),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              const SizedBox(height: 28),
+              SizedBox(
+                width: 200,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    elevation: 2,
+                    backgroundColor: appGreen,
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
                   ),
-                  elevation: 3,
-                ),
-                onPressed: _saveProfile,
-                child: Text(
-                  widget.profileData == null
-                      ? 'Create Profile'
-                      : 'Save Changes',
-                  style: const TextStyle(fontSize: 16, color: Colors.white),
+                  onPressed: _saveProfile,
+                  child: Text(
+                    widget.profileData == null ? 'Save' : 'Save Changes',
+                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
             ],
@@ -201,21 +249,74 @@ class _EditContractorProfileState extends State<EditContractorProfile> {
     );
   }
 
-  Widget _buildTextField(TextEditingController controller, String label,
-      IconData icon, {int maxLines = 1}) {
+  Widget _buildImageCircle({
+    required VoidCallback onTap,
+    required File? file,
+    required IconData icon,
+    required String label,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              border: Border.all(color: Colors.green.shade200, width: 2.0),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 3,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: CircleAvatar(
+              radius: 36,
+              backgroundColor: Colors.white,
+              backgroundImage: file != null ? FileImage(file) : null,
+              child: file == null
+                  ? Icon(icon, color: Colors.green.shade700, size: 22)
+                  : null,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.green.shade700,
+              fontWeight: FontWeight.w500,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTextField(
+      TextEditingController controller,
+      String label,
+      IconData icon,
+      Color fillColor,
+      Color borderColor,
+      Color iconColor,
+      {int maxLines = 1}) {
     return TextFormField(
       controller: controller,
       maxLines: maxLines,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black87),
       decoration: InputDecoration(
-        prefixIcon: Icon(icon, color: const Color(0xFF4CAF50)),
+        prefixIcon: Icon(icon, color: iconColor, size: 22),
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.green),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        focusedBorder: OutlineInputBorder(
-          borderSide:
-              const BorderSide(color: Color(0xFF4CAF50), width: 2.0),
-          borderRadius: BorderRadius.circular(12),
-        ),
+        labelStyle: TextStyle(color: iconColor, fontSize: 14, fontWeight: FontWeight.w600),
+        filled: true,
+        fillColor: fillColor,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: borderColor)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.green.shade700, width: 2.0)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: borderColor, width: 1.0)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       ),
       validator: (value) => value!.isEmpty ? 'Please enter $label' : null,
     );

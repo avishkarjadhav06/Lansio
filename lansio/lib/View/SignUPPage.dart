@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'dart:ui';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lansio/Model/AccountTypeModel.dart';
+import 'package:lansio/View/LoginPage.dart';
 import 'package:lansio/View/Select_whoislogin.dart';
 import 'package:lansio/View/SnackbarScreen.dart';
 
@@ -61,7 +63,7 @@ class _SignupscreenState extends State<SignUPPage> {
                       style: TextStyle(
                         fontSize: 34,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: Color.fromARGB(255, 24, 21, 21),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -77,117 +79,165 @@ class _SignupscreenState extends State<SignUPPage> {
   }
 
   Widget _buildSignupForm(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.9),
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 14,
-            offset: const Offset(0, 13),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          GestureDetector(
-            onTap: _pickImage,
-            child: CircleAvatar(
-              radius: 42,
-              backgroundColor: Colors.green.shade50,
-              backgroundImage: _profileImage != null
-                  ? FileImage(_profileImage!)
-                  : null,
-              child: _profileImage == null
-                  ? const Icon(Icons.camera_alt, size: 34, color: Colors.grey)
-                  : null,
-            ),
-          ),
-          const SizedBox(height: 25),
-          _buildRoundedTextField(nameController, "Username", Icons.person),
-          const SizedBox(height: 16),
-          _buildRoundedTextField(emailController, "Email", Icons.email),
-          const SizedBox(height: 16),
-          _buildRoundedTextField(
-            passController,
-            "Password",
-            Icons.lock,
-            obscure: true,
-          ),
-          const SizedBox(height: 16),
-          _buildRoundedTextField(mobileController, "Mobile", Icons.phone),
-          const SizedBox(height: 16),
-          _buildRoundedTextField(addressController, "Address", Icons.home),
-          const SizedBox(height: 16),
-          _buildDatePicker(),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green.shade700,
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 40),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(50),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(
+        20,
+      ), // make sure blur respects border radius
+      child: BackdropFilter(
+        filter: ImageFilter.blur(
+          sigmaX: 10,
+          sigmaY: 10,
+        ), // adjust blur intensity
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.2), // semi-transparent
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black26,
+                blurRadius: 8,
+                offset: Offset(0, 4),
               ),
-            ),
-            onPressed: () async {
-              if (emailController.text.isEmpty ||
-                  passController.text.isEmpty ||
-                  nameController.text.isEmpty) {
-                Snackbarscreen().showCustomSnackBar(
-                  context,
-                  "Please fill all required fields",
-                  bgColor: Colors.red,
-                );
-                return;
-              }
+            ],
+            border: Border.all(
+              color: Colors.white.withOpacity(0.2),
+            ), // optional border for glass effect
+          ),
+          child: Column(
+            children: [
+              GestureDetector(
+                onTap: _pickImage,
+                child: CircleAvatar(
+                  radius: 42,
+                  backgroundColor: Colors.green.shade50,
+                  backgroundImage: _profileImage != null
+                      ? FileImage(_profileImage!)
+                      : null,
+                  child: _profileImage == null
+                      ? const Icon(
+                          Icons.camera_alt,
+                          size: 34,
+                          color: Colors.grey,
+                        )
+                      : null,
+                ),
+              ),
+              const SizedBox(height: 25),
+              _buildRoundedTextField(nameController, "Username", Icons.person),
+              const SizedBox(height: 16),
+              _buildRoundedTextField(emailController, "Email", Icons.email),
+              const SizedBox(height: 16),
+              _buildRoundedTextField(
+                passController,
+                "Password",
+                Icons.lock,
+                obscure: true,
+              ),
+              const SizedBox(height: 16),
+              _buildRoundedTextField(mobileController, "Mobile", Icons.phone),
+              const SizedBox(height: 16),
+              _buildRoundedTextField(addressController, "Address", Icons.home),
+              const SizedBox(height: 16),
+              _buildDatePicker(),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green.shade700,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 12,
+                    horizontal: 40,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(50),
+                  ),
+                ),
+                onPressed: () async {
+                  if (emailController.text.isEmpty ||
+                      passController.text.isEmpty ||
+                      nameController.text.isEmpty) {
+                    Snackbarscreen().showCustomSnackBar(
+                      context,
+                      "Please fill all required fields",
+                      bgColor: Colors.red,
+                    );
+                    return;
+                  }
 
-              try {
-                final userCredential = await _firebaseAuth
-                    .createUserWithEmailAndPassword(
+                  try {
+                    final userCredential = await _firebaseAuth
+                        .createUserWithEmailAndPassword(
+                          email: emailController.text,
+                          password: passController.text,
+                        );
+
+                    // Create full user model
+                    final user = AccountTypeModelFull(
+                      userId: userCredential.user!.uid,
+                      name: nameController.text,
                       email: emailController.text,
-                      password: passController.text,
+                      mobile: mobileController.text,
+                      address: addressController.text,
+                      dob: selectedDate != null ? selectedDate.toString() : '',
+                      profileImage: _profileImage?.path ?? '',
                     );
 
-                // Create full user model
-                final user = AccountTypeModelFull(
-                  userId: userCredential.user!.uid,
-                  name: nameController.text,
-                  email: emailController.text,
-                  mobile: mobileController.text,
-                  address: addressController.text,
-                  dob: selectedDate != null ? selectedDate.toString() : '',
-                  profileImage: _profileImage?.path ?? '',
-                );
-
-                // Navigate to Account Type Page
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return AccountTypePage(user: user);
-                    },
+                    // Navigate to Account Type Page
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) {
+                          return AccountTypePage(user: user);
+                        },
+                      ),
+                    );
+                  } on FirebaseAuthException catch (error) {
+                    Snackbarscreen().showCustomSnackBar(
+                      context,
+                      error.message ?? "Signup failed",
+                      bgColor: Colors.red,
+                    );
+                  }
+                },
+                child: const Text(
+                  "Sign Up",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
-                );
-              } on FirebaseAuthException catch (error) {
-                Snackbarscreen().showCustomSnackBar(
-                  context,
-                  error.message ?? "Signup failed",
-                  bgColor: Colors.red,
-                );
-              }
-            },
-            child: const Text(
-              "Sign Up",
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+                ),
               ),
-            ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    "Don't have an account? ",
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const Loginpage(),
+                        ),
+                      );
+                    },
+                    child: const Text(
+                      "Log In",
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: Color.fromARGB(255, 27, 252, 6),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -31,7 +31,9 @@ class _SplashscreenState extends State<Splashscreen> {
     Logincontroller logincontrollerobj = Logincontroller();
     await logincontrollerobj.getSharedPrefData();
 
-    // Onboarding check
+    
+
+
     if (!logincontrollerobj.isOnboardingSeen) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => OnboardingPage()),
@@ -39,7 +41,7 @@ class _SplashscreenState extends State<Splashscreen> {
       return;
     }
 
-    // If no Firebase user is logged in
+    
     if (firebaseUser == null) {
       logincontrollerobj.clearSharedPref(); // Clear stale data
       Navigator.of(
@@ -48,7 +50,7 @@ class _SplashscreenState extends State<Splashscreen> {
       return;
     }
 
-    // Fetch the actual accountType from Firestore for logged-in Firebase user
+    
     String? accountType;
     final uid = firebaseUser.uid;
     for (String col in ['users', 'contractors', 'workers']) {
