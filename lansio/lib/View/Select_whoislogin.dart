@@ -1,6 +1,8 @@
+// ignore_for_file: file_names
+
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lansio/Controller/signupImageController.dart';
 import 'package:lansio/Model/AccountTypeModel.dart';
 import 'package:lansio/Model/Signup_Account_Type.dart';
 import 'package:lansio/View/LoginPage.dart';
@@ -58,20 +60,23 @@ class _AccountTypePageState extends State<AccountTypePage> {
         collection = 'workers';
       }
 
-      await FirebaseFirestore.instance
-          .collection(collection)
-          .doc(widget.user.userId)
-          .set({
-            'userId': widget.user.userId,
-            'name': widget.user.name,
-            'email': widget.user.email,
-            'mobile': widget.user.mobile,
-            'address': widget.user.address,
-            'dob': widget.user.dob,
-            'profileImage': widget.user.profileImage,
-            'accountType': widget.user.accountType ?? '',
-            'createdAt': FieldValue.serverTimestamp(),
-          });
+      final Map<String, dynamic> userData = {
+        'userId': widget.user.userId,
+        'name': widget.user.name,
+        'email': widget.user.email,
+        'mobile': widget.user.mobile,
+        'address': widget.user.address,
+        'dob': widget.user.dob,
+        'profileImage': widget.user.profileImage ?? 'EMPTY_IMAGE_FIELD',
+        'accountType': widget.user.accountType ?? '',
+        'createdAt': DateTime.now(),
+      };
+
+      await SignupImageController().addData(
+        collection,
+        widget.user.userId,
+        userData,
+      );
 
       Snackbarscreen().showCustomSnackBar(
         context,

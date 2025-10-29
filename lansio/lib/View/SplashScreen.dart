@@ -31,9 +31,6 @@ class _SplashscreenState extends State<Splashscreen> {
     Logincontroller logincontrollerobj = Logincontroller();
     await logincontrollerobj.getSharedPrefData();
 
-    
-
-
     if (!logincontrollerobj.isOnboardingSeen) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => OnboardingPage()),
@@ -41,7 +38,6 @@ class _SplashscreenState extends State<Splashscreen> {
       return;
     }
 
-    
     if (firebaseUser == null) {
       logincontrollerobj.clearSharedPref(); // Clear stale data
       Navigator.of(
@@ -50,7 +46,6 @@ class _SplashscreenState extends State<Splashscreen> {
       return;
     }
 
-    
     String? accountType;
     final uid = firebaseUser.uid;
     for (String col in ['users', 'contractors', 'workers']) {
@@ -119,4 +114,3 @@ class _SplashscreenState extends State<Splashscreen> {
     );
   }
 }
-
