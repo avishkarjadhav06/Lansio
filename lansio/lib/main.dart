@@ -1,4 +1,3 @@
-
 // import "package:firebase_core/firebase_core.dart";
 import 'package:firebase_core/firebase_core.dart';
 import "package:flutter/material.dart";
@@ -13,6 +12,7 @@ void main() async {
       appId: "1:967180854501:android:e0f72846ce9642023a200c",
       messagingSenderId: "967180854501",
       projectId: "lansio-c0991",
+      storageBucket: "lansio-c0991.firebasestorage.app",
     ),
   );
 
@@ -24,9 +24,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Splashscreen(),
-      debugShowCheckedModeBanner: false,
-    );
+    return MaterialApp(home: Splashscreen(), debugShowCheckedModeBanner: false);
   }
 }

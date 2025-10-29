@@ -1,8 +1,12 @@
 import 'dart:io';
+
 import 'dart:ui';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lansio/Controller/signupImageController.dart';
 import 'package:lansio/Model/AccountTypeModel.dart';
 import 'package:lansio/View/LoginPage.dart';
 import 'package:lansio/View/Select_whoislogin.dart';
@@ -16,7 +20,9 @@ class SignUPPage extends StatefulWidget {
 }
 
 class _SignupscreenState extends State<SignUPPage> {
-  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+  final FirebaseAuth firebaseAuth = FirebaseAuth.instance;
+  FirebaseStorage firebaseStorage = FirebaseStorage.instance;
+  FirebaseFirestore firebaseFirestore = FirebaseFirestore.instance;
 
   TextEditingController nameController = TextEditingController();
   TextEditingController emailController = TextEditingController();
@@ -24,14 +30,17 @@ class _SignupscreenState extends State<SignUPPage> {
   TextEditingController addressController = TextEditingController();
   TextEditingController passController = TextEditingController();
 
-  File? _profileImage;
-  final ImagePicker _picker = ImagePicker();
+  File? profileImage;
+  final ImagePicker picker = ImagePicker();
   DateTime? selectedDate;
-
+  XFile? selectedImgFile;
   Future<void> _pickImage() async {
-    final pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
-      setState(() => _profileImage = File(pickedFile.path));
+      setState(() {
+        profileImage = File(pickedFile.path);
+        selectedImgFile = pickedFile; // save XFile too if needed
+      });
     }
   }
 
@@ -80,9 +89,7 @@ class _SignupscreenState extends State<SignUPPage> {
 
   Widget _buildSignupForm(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(
-        20,
-      ), // make sure blur respects border radius
+      borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
         filter: ImageFilter.blur(
           sigmaX: 10,
@@ -111,10 +118,10 @@ class _SignupscreenState extends State<SignUPPage> {
                 child: CircleAvatar(
                   radius: 42,
                   backgroundColor: Colors.green.shade50,
-                  backgroundImage: _profileImage != null
-                      ? FileImage(_profileImage!)
+                  backgroundImage: profileImage != null
+                      ? FileImage(profileImage!)
                       : null,
-                  child: _profileImage == null
+                  child: profileImage == null
                       ? const Icon(
                           Icons.camera_alt,
                           size: 34,
@@ -153,9 +160,12 @@ class _SignupscreenState extends State<SignUPPage> {
                   ),
                 ),
                 onPressed: () async {
-                  if (emailController.text.isEmpty ||
-                      passController.text.isEmpty ||
-                      nameController.text.isEmpty) {
+                  if (emailController.text.trim().isEmpty ||
+                      passController.text.trim().isEmpty ||
+                      nameController.text.trim().isEmpty ||
+                      mobileController.text.trim().isEmpty ||
+                      addressController.text.trim().isEmpty ||
+                      selectedDate == null) {
                     Snackbarscreen().showCustomSnackBar(
                       context,
                       "Please fill all required fields",
@@ -165,13 +175,26 @@ class _SignupscreenState extends State<SignUPPage> {
                   }
 
                   try {
-                    final userCredential = await _firebaseAuth
+                    final userCredential = await firebaseAuth
                         .createUserWithEmailAndPassword(
                           email: emailController.text,
                           password: passController.text,
                         );
 
-                    // Create full user model
+                    String imageUrl = "";
+                    if (profileImage != null) {
+                      
+                      imageUrl = await SignupImageController()
+                          .uploadProfileImage(
+                            profileImage!,
+                            userCredential.user!.uid,
+                          );
+                      
+                    } else {
+                     
+                      imageUrl = "";
+                    }
+
                     final user = AccountTypeModelFull(
                       userId: userCredential.user!.uid,
                       name: nameController.text,
@@ -179,9 +202,10 @@ class _SignupscreenState extends State<SignUPPage> {
                       mobile: mobileController.text,
                       address: addressController.text,
                       dob: selectedDate != null ? selectedDate.toString() : '',
-                      profileImage: _profileImage?.path ?? '',
+                      profileImage: imageUrl,
                     );
 
+                    
                     // Navigate to Account Type Page
                     Navigator.pushReplacement(
                       context,

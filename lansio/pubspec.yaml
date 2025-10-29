@@ -23,6 +23,7 @@ dependencies:
   flutter_sound: ^9.28.0
   file_picker: ^10.3.3
   url_launcher: ^6.3.2
+  firebase_storage: ^12.4.10
 
 dev_dependencies:
   flutter_test:
@@ -32,17 +33,4 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/signupbackground.png
-    - assets/userprofile.jpeg
-    - assets/loginbg.jpg
-    - assets/onboarding1.png
-    - assets/onboarding2.webp
-    - assets/onboarding3.png
-    - assets/homepg.jpg
-    - assets/farmhouse.jpg
-    - assets/project.jpeg
-    - assets/vertical.jpeg
-    - assets/construction.jpg
-    - assets/contractor.webp
-    - assets/user.png
-    - assets/worker.jpg
+    - assets/

@@ -1,59 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:lansio/View/User/User_editprofile.dart';
-import 'package:url_launcher/url_launcher.dart';
-
-class UserProfile {
-  final String name;
-  final String location;
-  final String roleAndCompany;
-  final String tagline;
-  final String bio;
-  final String mobileNumber;
-  final String email;
-  final String linkedinUrl;
-  final String profileImage;
-  final String coverImage;
-
-  const UserProfile({
-    required this.name,
-    required this.location,
-    required this.roleAndCompany,
-    required this.tagline,
-    required this.bio,
-    required this.mobileNumber,
-    required this.email,
-    required this.linkedinUrl,
-    required this.profileImage,
-    required this.coverImage,
-  });
-
-  UserProfile copyWith({
-    String? name,
-    String? location,
-    String? roleAndCompany,
-    String? tagline,
-    String? bio,
-    String? mobileNumber,
-    String? email,
-    String? linkedinUrl,
-    String? profileImage,
-    String? coverImage,
-  }) {
-    return UserProfile(
-      name: name ?? this.name,
-      location: location ?? this.location,
-      roleAndCompany: roleAndCompany ?? this.roleAndCompany,
-      tagline: tagline ?? this.tagline,
-      bio: bio ?? this.bio,
-      mobileNumber: mobileNumber ?? this.mobileNumber,
-      email: email ?? this.email,
-      linkedinUrl: linkedinUrl ?? this.linkedinUrl,
-      profileImage: profileImage ?? this.profileImage,
-      coverImage: coverImage ?? this.coverImage,
-    );
-  }
-}
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:lansio/View/LoginPage.dart';
 
 class UserProfilePage extends StatefulWidget {
   const UserProfilePage({super.key});
@@ -63,255 +11,229 @@ class UserProfilePage extends StatefulWidget {
 }
 
 class _UserProfilePageState extends State<UserProfilePage> {
-  final UserProfile _profileData = const UserProfile(
-    name: "Manish Roy",
-    location: "Ambegaon, Pune",
-    roleAndCompany: "Project Manager - Microsoft", // Example
-    tagline:
-        "Connecting builders & dreamers. Passionate about sustainable construction.",
-    bio:
-        "Experienced in residential and commercial projects, I specialize in bringing teams together. I build inspiring spaces.",
-    mobileNumber: "+91 9876543210",
-    email: "sakshi.sadgir@example.com",
-    linkedinUrl: "https://www.linkedin.com/in/sakshi-sadgir",
-    profileImage: "assets/userprofile.jpeg",
-    coverImage: "assets/user.png",
-  );
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  void _showSettingsMenu(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Wrap(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.settings, color: Colors.black),
-              title: const Text("Account Settings"),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const EditUserProfile(),
-                  ),
-                );
-              },
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.logout, color: Colors.redAccent),
-              title: const Text("Logout"),
-              onTap: () {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Logged out successfully.")),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // Real-time stream that checks all collections
+  Stream<Map<String, dynamic>?> get userDataStream {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) return Stream.value(null);
 
-  Future<void> _launchUrl(String url) async {
-    final uri = Uri.parse(url);
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Could not launch URL")));
-    }
-  }
-
-  Future<void> _callNumber(String number) async {
-    final telUrl = "tel:$number";
-    await _launchUrl(telUrl);
-  }
-
-  Future<void> _sendEmail(String email) async {
-    final emailUrl = "mailto:$email";
-    await _launchUrl(emailUrl);
+    return _firestore.collection('users').doc(userId).snapshots().map((
+      snapshot,
+    ) {
+      if (snapshot.exists) {
+        return snapshot.data();
+      }
+      return null;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final userId = _auth.currentUser?.uid;
+
+    if (userId == null) {
+      return _buildLoginPrompt();
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F7),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _buildProfileHeader(),
-            const SizedBox(height: 1),
-            _buildInfoCard(),
-            const Divider(height: 10, thickness: 1, indent: 20, endIndent: 20),
-            _buildAboutSection(),
-            const SizedBox(height: 19),
-          ],
-        ),
+      body: StreamBuilder<Map<String, dynamic>?>(
+        stream: userDataStream,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (!snapshot.hasData || snapshot.data == null) {
+            return _buildNoData();
+          }
+
+          final userData = snapshot.data!;
+          return _buildProfile(userData);
+        },
       ),
     );
   }
 
-  Widget _buildProfileHeader() {
-    const double coverHeight = 115.0;
-    const double profileRadius = 55.0;
-
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          height: coverHeight,
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(1),
-              bottomRight: Radius.circular(1),
-            ),
-            image: DecorationImage(
-              image: AssetImage(_profileData.coverImage),
-              fit: BoxFit.cover,
-            ),
-          ),
-        ),
-        Positioned(
-          bottom: -profileRadius - -10,
-          left: 0,
-          right: 0,
-          child: CircleAvatar(
-            radius: profileRadius + 5,
-            backgroundColor: Colors.white,
-            child: Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 3),
-              ),
-              child: CircleAvatar(
-                radius: profileRadius,
-                backgroundImage: AssetImage(_profileData.profileImage),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildInfoCard() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 60, 16, 16),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.2),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Text(
-              _profileData.name,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF333333),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _profileData.roleAndCompany,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w400,
-                color: Colors.blueGrey,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.location_on, color: Colors.grey, size: 18),
-                const SizedBox(width: 4),
-                Text(
-                  _profileData.location,
-                  style: const TextStyle(fontSize: 15, color: Colors.grey),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              _profileData.tagline,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 15, color: Color(0xFF595959)),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.phone, color: Colors.green, size: 26),
-                  onPressed: () => _callNumber(_profileData.mobileNumber),
-                ),
-                IconButton(
-                  icon: const Icon(
-                    Icons.email,
-                    color: Colors.blueGrey,
-                    size: 26,
-                  ),
-                  onPressed: () => _sendEmail(_profileData.email),
-                ),
-                IconButton(
-                  icon: const FaIcon(
-                    FontAwesomeIcons.linkedin,
-                    color: Color(0xFF0077B5),
-                    size: 26,
-                  ),
-                  onPressed: () => _launchUrl(_profileData.linkedinUrl),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAboutSection() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+  Widget _buildLoginPrompt() {
+    return Center(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
-            "About",
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          const Icon(Icons.person_off, size: 60, color: Colors.grey),
+          const SizedBox(height: 16),
+          const Text("Please login to view profile"),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (context) => Loginpage()),
+                (route) => false,
+              );
+            },
+            child: const Text("Login"),
           ),
-          const SizedBox(height: 7),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNoData() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.error_outline, size: 60, color: Colors.grey),
+          const SizedBox(height: 16),
+          const Text("No profile data found"),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfile(Map<String, dynamic> userData) {
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          // Profile Header
           Container(
-            padding: const EdgeInsets.all(19),
-            decoration: BoxDecoration(
-              color: Colors.blueGrey.shade50,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              _profileData.bio,
-              style: const TextStyle(
-                fontSize: 16,
-                height: 1.4,
-                color: Colors.black87,
+            height: 150,
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage("assets/coverimage.jpg"),
+                fit: BoxFit.cover,
               ),
-              textAlign: TextAlign.justify,
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  bottom: -50,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: CircleAvatar(
+                      radius: 80,
+                      backgroundColor: const Color.fromARGB(255, 243, 242, 242),
+                      child: CircleAvatar(
+                        radius: 75,
+                        backgroundImage: _getImage(userData['profileImage']),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 60),
+
+          // User Info
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Card(
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    Text(
+                      userData['name'] ?? 'No Name',
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      userData['accountType'] ?? 'User Account',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Colors.green.shade700,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    _buildDetailRow(
+                      Icons.email,
+                      'Email',
+                      userData['email'] ?? 'Not set',
+                    ),
+                    _buildDetailRow(
+                      Icons.phone,
+                      'Mobile',
+                      userData['mobile'] ?? 'Not set',
+                    ),
+                    _buildDetailRow(
+                      Icons.location_on,
+                      'Address',
+                      userData['address'] ?? 'Not set',
+                    ),
+                    _buildDetailRow(
+                      Icons.cake,
+                      'Date of Birth',
+                      _formatDate(userData['dob']),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  ImageProvider _getImage(String? profileImage) {
+    if (profileImage != null &&
+        profileImage.isNotEmpty &&
+        profileImage.startsWith('http')) {
+      return NetworkImage(profileImage);
+    } else {
+      return const AssetImage("assets/userprofile.jpeg");
+    }
+  }
+
+  Widget _buildDetailRow(IconData icon, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        children: [
+          Icon(icon, color: const Color.fromARGB(255, 173, 138, 138)),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(fontSize: 14, color: Colors.grey),
+              ),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatDate(dynamic date) {
+    if (date == null) return 'Not set';
+    if (date is Timestamp) {
+      return "${date.toDate().day}/${date.toDate().month}/${date.toDate().year}";
+    }
+    if (date is String) return date;
+    return 'Not set';
   }
 }
