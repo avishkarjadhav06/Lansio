@@ -99,36 +99,44 @@ class _UserProfilePageState extends State<UserProfilePage> {
       child: Column(
         children: [
           // Profile Header
-          Container(
-            height: 150,
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage("assets/coverimage.jpg"),
-                fit: BoxFit.cover,
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Container(
+              height: 160,
+              decoration: const BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage("assets/coverimage.jpg"), // CORRECT
+                  fit: BoxFit.cover,
+                ),
               ),
-            ),
-            child: Stack(
-              children: [
-                Positioned(
-                  bottom: -50,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: CircleAvatar(
-                      radius: 80,
-                      backgroundColor: const Color.fromARGB(255, 243, 242, 242),
+              child: Stack(
+                children: [
+                  Positioned(
+                    //bottom: -50,
+                    left: 0,
+                    right: 0,
+                    child: Center(
                       child: CircleAvatar(
-                        radius: 75,
-                        backgroundImage: _getImage(userData['profileImage']),
+                        radius: 80,
+                        backgroundColor: const Color.fromARGB(
+                          255,
+                          243,
+                          242,
+                          242,
+                        ),
+                        child: CircleAvatar(
+                          radius: 75,
+                          backgroundImage: _getImage(userData['profileImage']),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
 
-          const SizedBox(height: 60),
+          const SizedBox(height: 20),
 
           // User Info
           Padding(

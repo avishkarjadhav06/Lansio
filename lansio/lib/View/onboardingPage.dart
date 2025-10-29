@@ -45,7 +45,7 @@ class _OnboardingPageState extends State<OnboardingPage>
       "title": "Welcome to Lansio",
       "body":
           "Connect with landscapers, contractors, and workers effortlessly.",
-      "image": "assets/onboard1.png",
+      "image": "assets/onboarding1.png",
     },
     {
       "title": "Hire or Post Projects",

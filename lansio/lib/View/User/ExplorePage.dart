@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
+import 'package:async/async.dart';
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Explorepage extends StatefulWidget {
   final int initialTabIndex;
@@ -12,10 +14,11 @@ class Explorepage extends StatefulWidget {
 class _ExplorepageState extends State<Explorepage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  late int _selectedIndex;
-
-  // List of Contractors
+  // Your existing lists...
   final List<Map<String, dynamic>> contractors = [
     {
       'name': 'Ramesh Patil',
@@ -25,33 +28,8 @@ class _ExplorepageState extends State<Explorepage>
       'image': 'https://randomuser.me/api/portraits/men/31.jpg',
       'connected': false,
     },
-    {
-      'name': 'Amit Singh',
-      'type': 'Electrical Contractor',
-      'address': 'Nashik, Maharashtra',
-      'rating': 4.5,
-      'image': 'https://randomuser.me/api/portraits/men/32.jpg',
-      'connected': false,
-    },
-    {
-      'name': 'Anjali Sharma',
-      'type': 'Landscape Designer',
-      'address': 'Mumbai, Maharashtra',
-      'rating': 4.6,
-      'image': 'https://randomuser.me/api/portraits/women/44.jpg',
-      'connected': false,
-    },
-    {
-      'name': 'Rajesh Verma',
-      'type': 'Garden Architect',
-      'address': 'Nagpur, Maharashtra',
-      'rating': 4.7,
-      'image': 'https://randomuser.me/api/portraits/men/45.jpg',
-      'connected': false,
-    },
   ];
 
-  // List of Workers
   final List<Map<String, dynamic>> workers = [
     {
       'name': 'Vikas Jadhav',
@@ -61,33 +39,8 @@ class _ExplorepageState extends State<Explorepage>
       'image': 'https://randomuser.me/api/portraits/men/55.jpg',
       'connected': false,
     },
-    {
-      'name': 'Suresh Pawar',
-      'type': 'Painter',
-      'address': 'Mumbai, Maharashtra',
-      'rating': 4.7,
-      'image': 'https://randomuser.me/api/portraits/men/56.jpg',
-      'connected': false,
-    },
-    {
-      'name': 'Priya Deshmukh',
-      'type': 'Plant Care Specialist',
-      'address': 'Pune, Maharashtra',
-      'rating': 4.7,
-      'image': 'https://randomuser.me/api/portraits/women/66.jpg',
-      'connected': false,
-    },
-    {
-      'name': 'Sahil Kumar',
-      'type': 'Soil Worker',
-      'address': 'Nashik, Maharashtra',
-      'rating': 4.5,
-      'image': 'https://randomuser.me/api/portraits/men/67.jpg',
-      'connected': false,
-    },
   ];
 
-  // Sample Requests
   final List<Map<String, dynamic>> requests = [
     {
       'name': 'Ramesh Patil',
@@ -97,28 +50,30 @@ class _ExplorepageState extends State<Explorepage>
       'image': 'https://randomuser.me/api/portraits/men/31.jpg',
       'status': 'Pending',
     },
-    {
-      'name': 'Priya Deshmukh',
-      'type': 'Plant Care Specialist',
-      'address': 'Pune, Maharashtra',
-      'rating': 4.7,
-      'image': 'https://randomuser.me/api/portraits/women/66.jpg',
-      'status': 'Accepted',
-    },
-    {
-      'name': 'Amit Singh',
-      'type': 'Electrical Contractor',
-      'address': 'Nashik, Maharashtra',
-      'rating': 4.5,
-      'image': 'https://randomuser.me/api/portraits/men/32.jpg',
-      'status': 'Declined',
-    },
   ];
+
+  // Search function
+  Stream<List<QuerySnapshot>> _searchAll(String query) {
+    if (query.isEmpty) return Stream.value([]);
+
+    final contractorsStream = _firestore
+        .collection('contractors')
+        .where('name', isGreaterThanOrEqualTo: query)
+        .where('name', isLessThan: query + 'z')
+        .snapshots();
+
+    final workersStream = _firestore
+        .collection('workers')
+        .where('name', isGreaterThanOrEqualTo: query)
+        .where('name', isLessThan: query + 'z')
+        .snapshots();
+
+    return StreamZip([contractorsStream, workersStream]);
+  }
 
   @override
   void initState() {
     super.initState();
-    _selectedIndex = widget.initialTabIndex;
     _tabController = TabController(length: 4, vsync: this);
     _tabController.index = widget.initialTabIndex;
   }
@@ -133,6 +88,7 @@ class _ExplorepageState extends State<Explorepage>
             Padding(
               padding: const EdgeInsets.all(12.0),
               child: TextField(
+                controller: _searchController,
                 decoration: InputDecoration(
                   hintText: 'Search for contractors, workers, or designs...',
                   prefixIcon: Icon(Icons.search, color: Colors.green.shade800),
@@ -142,7 +98,23 @@ class _ExplorepageState extends State<Explorepage>
                     borderRadius: BorderRadius.circular(20),
                     borderSide: BorderSide.none,
                   ),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {
+                              _searchQuery = '';
+                            });
+                          },
+                        )
+                      : null,
                 ),
+                onChanged: (value) {
+                  setState(() {
+                    _searchQuery = value;
+                  });
+                },
               ),
             ),
 
@@ -165,25 +137,27 @@ class _ExplorepageState extends State<Explorepage>
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  // Contractors
-                  ListView.builder(
-                    padding: const EdgeInsets.all(12),
-                    itemCount: contractors.length,
-                    itemBuilder: (context, index) {
-                      return _buildProfileCard(contractors[index], true);
-                    },
-                  ),
+                  // Contractors Tab
+                  _searchQuery.isNotEmpty
+                      ? _buildSearchResults('contractors')
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(12),
+                          itemCount: contractors.length,
+                          itemBuilder: (context, index) {
+                            return _buildProfileCard(contractors[index], true);
+                          },
+                        ),
 
-                  // Workers
-                  ListView.builder(
-                    padding: const EdgeInsets.all(12),
-                    itemCount: workers.length,
-                    itemBuilder: (context, index) {
-                      return _buildProfileCard(workers[index], true);
-                    },
-                  ),
+                  _searchQuery.isNotEmpty
+                      ? _buildSearchResults('workers')
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(12),
+                          itemCount: workers.length,
+                          itemBuilder: (context, index) {
+                            return _buildProfileCard(workers[index], true);
+                          },
+                        ),
 
-                  // My Requests
                   ListView.builder(
                     padding: const EdgeInsets.all(12),
                     itemCount: requests.length,
@@ -192,7 +166,6 @@ class _ExplorepageState extends State<Explorepage>
                     },
                   ),
 
-                  // Designs Tab (Chatbot)
                   _buildDesignChatbot(context),
                 ],
               ),
@@ -203,7 +176,36 @@ class _ExplorepageState extends State<Explorepage>
     );
   }
 
-  // Profile Card with Connect Toggle
+  Widget _buildSearchResults(String collectionType) {
+    return StreamBuilder<List<QuerySnapshot>>(
+      stream: _searchAll(_searchQuery),
+      builder: (context, snapshot) {
+        List<QueryDocumentSnapshot> results = [];
+        if (snapshot.hasData) {
+          if (collectionType == 'contractors') {
+            results = snapshot.data![0].docs;
+          } else if (collectionType == 'workers') {
+            results = snapshot.data![1].docs;
+          }
+        }
+
+        if (results.isEmpty) {
+          return const Center(child: Text('No results found'));
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.all(12),
+          itemCount: results.length,
+          itemBuilder: (context, index) {
+            final doc = results[index];
+            final data = doc.data() as Map<String, dynamic>;
+            return _buildProfileCard(data, true);
+          },
+        );
+      },
+    );
+  }
+
   Widget _buildProfileCard(Map<String, dynamic> item, bool isConnectable) {
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
@@ -306,7 +308,6 @@ class _ExplorepageState extends State<Explorepage>
     );
   }
 
-  // My Requests Card
   Widget _buildRequestCard(Map<String, dynamic> item) {
     Color statusColor;
     if (item['status'] == "Pending") {
@@ -379,7 +380,6 @@ class _ExplorepageState extends State<Explorepage>
     );
   }
 
-  // Designs Tab (Chatbot Upload)
   Widget _buildDesignChatbot(BuildContext context) {
     return Center(
       child: Padding(
@@ -416,5 +416,12 @@ class _ExplorepageState extends State<Explorepage>
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _tabController.dispose();
+    super.dispose();
   }
 }
