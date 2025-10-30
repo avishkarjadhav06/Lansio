@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:lansio/Controller/Contractor_editProfile.dart';
-import 'package:lansio/Controller/signupImageController.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:lansio/View/Contractor/Contractor_Profile.dart';
 

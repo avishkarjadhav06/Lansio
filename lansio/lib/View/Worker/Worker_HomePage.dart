@@ -1,40 +1,8 @@
 import 'package:flutter/material.dart';
-void main() {
-  runApp(MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Worker Home Page',
-      theme: ThemeData(
-        primaryColor: const Color(0xFF4CAF50), // Main green
-        hintColor: Colors.white,
-        scaffoldBackgroundColor: const Color(0xFFE8F5E9), // Light greenish background
-        fontFamily: 'Roboto',
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF4CAF50),
-          foregroundColor: Color.fromARGB(232, 249, 248, 248),
-        ),
-        cardTheme: CardThemeData(
-          color: Colors.white.withOpacity(0.95),
-          elevation: 5,
-          margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      ),
-      home: WorkerHomePage(),
-    );
-  }
-}
 
 class WorkerHomePage extends StatefulWidget {
   const WorkerHomePage({super.key});
 
-  @override
   @override
   State<WorkerHomePage> createState() => _WorkerHomePageState();
 }
@@ -75,33 +43,10 @@ class _WorkerHomePageState extends State<WorkerHomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Available Jobs'),
-        leading: Builder(
-          builder: (BuildContext context) {
-            return IconButton(
-              icon: const Icon(Icons.menu),
-              onPressed: () {
-                Scaffold.of(context).openDrawer();
-              },
-              tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-            );
-          },
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () {
-              // Handle search action
-            },
-          ),
-        ],
-      ),
-      drawer: _buildDrawer(context),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFFD0F0C0), Color(0xFFE8F5E9)], // soft green gradient
+            colors: [Color(0xFFD0F0C0), Color(0xFFE8F5E9)],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -125,65 +70,6 @@ class _WorkerHomePageState extends State<WorkerHomePage> {
           ),
         ),
       ),
-    );
-  }
-
-  Drawer _buildDrawer(BuildContext context) {
-    return Drawer(
-      child: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: <Widget>[
-            const DrawerHeader(
-              decoration: BoxDecoration(color: Colors.transparent),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: Colors.white,
-                    child: Icon(Icons.person, size: 40, color: Color(0xFF4CAF50)),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Worker Name',
-                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    'worker@email.com',
-                    style: TextStyle(color: Colors.white70, fontSize: 14),
-                  ),
-                ],
-              ),
-            ),
-            _drawerItem(Icons.home, 'Home'),
-            _drawerItem(Icons.work, 'My Applications'),
-            _drawerItem(Icons.person, 'Profile'),
-            _drawerItem(Icons.settings, 'Settings'),
-            const Divider(color: Colors.white54),
-            ListTile(
-              leading: const Icon(Icons.logout, color: Colors.redAccent),
-              title: const Text('Logout', style: TextStyle(color: Colors.redAccent)),
-              onTap: () {},
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  ListTile _drawerItem(IconData icon, String title) {
-    return ListTile(
-      leading: Icon(icon, color: Colors.white),
-      title: Text(title, style: const TextStyle(color: Colors.white, fontSize: 16)),
-      onTap: () {},
     );
   }
 
@@ -216,11 +102,17 @@ class _WorkerHomePageState extends State<WorkerHomePage> {
                   ),
                   Text(
                     job['workDescription'],
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF388E3C)),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF388E3C),
+                    ),
                   ),
                   const SizedBox(height: 10),
-                  Text('Contractor: ${job['contractorName']}',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+                  Text(
+                    'Contractor: ${job['contractorName']}',
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                  ),
                   const SizedBox(height: 20),
                   const Divider(),
                   const Text(
@@ -234,7 +126,9 @@ class _WorkerHomePageState extends State<WorkerHomePage> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF4CAF50),
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
                       padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
                     ),
                     child: const Text("Apply Now", style: TextStyle(fontSize: 18)),
@@ -260,7 +154,10 @@ class _WorkerHomePageState extends State<WorkerHomePage> {
             onPressed: () => Navigator.pop(context),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.green,
+              foregroundColor: Colors.white,
+            ),
             child: const Text("Apply"),
             onPressed: () {
               Navigator.pop(context);
@@ -317,13 +214,25 @@ class JobCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(contractorName,
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2E7D32))),
-                      Text(workDescription, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+                      Text(
+                        contractorName,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2E7D32),
+                        ),
+                      ),
+                      Text(
+                        workDescription,
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+                      ),
                     ],
                   ),
                 ),
-                Text(datePosted, style: const TextStyle(color: Colors.green, fontSize: 12)),
+                Text(
+                  datePosted,
+                  style: const TextStyle(color: Colors.green, fontSize: 12),
+                ),
               ],
             ),
             const SizedBox(height: 10),
