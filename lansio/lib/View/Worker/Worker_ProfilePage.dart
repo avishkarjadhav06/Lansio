@@ -120,7 +120,7 @@ class _WorkerProfilePageState extends State<WorkerProfilePage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 233, 234, 232),
+      backgroundColor: const Color(0xFFECF2EC),
       body: StreamBuilder<WorkerProfile?>(
         stream: workerDataStream,
         builder: (context, snapshot) {
@@ -427,7 +427,7 @@ class _WorkerProfilePageState extends State<WorkerProfilePage> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.blueGrey.shade50,
+              color: Colors.white,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -459,7 +459,7 @@ class _WorkerProfilePageState extends State<WorkerProfilePage> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.blueGrey.shade50,
+              color: Colors.white,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(

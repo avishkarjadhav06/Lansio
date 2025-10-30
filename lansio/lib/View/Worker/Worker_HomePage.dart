@@ -37,20 +37,21 @@ class _WorkerHomePageState extends State<WorkerHomePage> {
       'location': 'Bengaluru, Karnataka',
       'rating': 4.2,
       'datePosted': '25 Nov 2023',
-    }
+    },
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFECF2EC),
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFD0F0C0), Color(0xFFE8F5E9)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
+        // decoration: const BoxDecoration(
+        //   gradient: LinearGradient(
+        //     colors: [Color(0xFFD0F0C0), Color(0xFFE8F5E9)],
+        //     begin: Alignment.topCenter,
+        //     end: Alignment.bottomCenter,
+        //   ),
+        // ),
         child: Padding(
           padding: const EdgeInsets.all(8.0),
           child: ListView.builder(
@@ -111,7 +112,10 @@ class _WorkerHomePageState extends State<WorkerHomePage> {
                   const SizedBox(height: 10),
                   Text(
                     'Contractor: ${job['contractorName']}',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   const SizedBox(height: 20),
                   const Divider(),
@@ -129,9 +133,15 @@ class _WorkerHomePageState extends State<WorkerHomePage> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 40,
+                        vertical: 14,
+                      ),
                     ),
-                    child: const Text("Apply Now", style: TextStyle(fontSize: 18)),
+                    child: const Text(
+                      "Apply Now",
+                      style: TextStyle(fontSize: 18),
+                    ),
                   ),
                 ],
               ),
@@ -161,10 +171,12 @@ class _WorkerHomePageState extends State<WorkerHomePage> {
             child: const Text("Apply"),
             onPressed: () {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text('Applied for ${job['workDescription']}!'),
-                backgroundColor: Colors.green,
-              ));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Applied for ${job['workDescription']}!'),
+                  backgroundColor: Colors.green,
+                ),
+              );
             },
           ),
         ],
@@ -224,7 +236,10 @@ class JobCard extends StatelessWidget {
                       ),
                       Text(
                         workDescription,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ],
                   ),
@@ -240,9 +255,17 @@ class JobCard extends StatelessWidget {
               children: [
                 const Icon(Icons.location_on, size: 16, color: Colors.grey),
                 const SizedBox(width: 4),
-                Expanded(child: Text(location, style: const TextStyle(color: Colors.grey))),
+                Expanded(
+                  child: Text(
+                    location,
+                    style: const TextStyle(color: Colors.grey),
+                  ),
+                ),
                 const Icon(Icons.star, size: 16, color: Colors.amber),
-                Text(rating.toString(), style: const TextStyle(color: Colors.grey)),
+                Text(
+                  rating.toString(),
+                  style: const TextStyle(color: Colors.grey),
+                ),
               ],
             ),
             const SizedBox(height: 14),
@@ -254,8 +277,13 @@ class JobCard extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.green,
                     side: const BorderSide(color: Colors.green),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
                   ),
                   child: const Text("View Details"),
                 ),
@@ -264,8 +292,13 @@ class JobCard extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 10,
+                    ),
                   ),
                   child: const Text("Apply"),
                 ),

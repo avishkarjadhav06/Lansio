@@ -107,7 +107,7 @@ class _WorkerRequestScreenState extends State<WorkerRequestScreen>
     final Color primaryGreen = Colors.green.shade600;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF1EDE1), // soft beige background
+      backgroundColor: const Color(0xFFECF2EC),
       body: FadeTransition(
         opacity: _fadeAnimation,
         child: _requests.isEmpty
