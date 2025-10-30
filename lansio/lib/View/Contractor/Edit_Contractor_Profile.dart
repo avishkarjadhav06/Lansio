@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:lansio/Controller/Contractor_editProfile.dart';
+import 'package:lansio/Controller/signupImageController.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:lansio/View/Contractor/Contractor_Profile.dart';
 
 class EditContractorProfile extends StatefulWidget {
   // Existing data if editing. This map is expected to contain:
   // 'name', 'location', 'about', 'imagePath', and 'coverImagePath'.
   final Map<String, dynamic>? profileData;
 
-  const EditContractorProfile({super.key, this.profileData});
+  const EditContractorProfile({super.key, this.profileData, required void Function(ContractorProfile updatedProfile) onProfileUpdated, required ContractorProfile currentProfile});
 
   @override
   State<EditContractorProfile> createState() => _EditContractorProfileState();
@@ -21,6 +24,8 @@ class _EditContractorProfileState extends State<EditContractorProfile> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneNoController = TextEditingController();
   final TextEditingController _aboutController = TextEditingController();
+
+  final FirebaseAuth auth = FirebaseAuth.instance;
 
   ImagePicker profileImagePickerObj = ImagePicker();
   ImagePicker coverImagePickerObj = ImagePicker();
@@ -321,16 +326,17 @@ class _EditContractorProfileState extends State<EditContractorProfile> {
                       .downloadImage(fileName: coverFileName);
                   log("coverImage Url : ${generatedUrlOfProfile}");
 
-
                   //upload data to database
                   Map<String, dynamic> data = {
-                    "name" : _nameController.text,
-                    "phoneNo" : _phoneNoController.text,
-                    "aboutUs" : _aboutController,
-                    "coverUrl" : generatedUrlOfCover,
-                    "profileUrl" : generatedUrlOfProfile
+                    "name": _nameController.text,
+                    "phoneNo": _phoneNoController.text,
+                    "aboutUs": _aboutController,
+                    "coverUrl": generatedUrlOfCover,
+                    "profileUrl": generatedUrlOfProfile,
                   };
-
+                  String? uid = auth.currentUser?.uid;
+                  log("id of current user :${uid}");
+                  ContractorEditprofile().addData(data: data, uid: uid);
                 },
                 child: Text(
                   'Save Changes',

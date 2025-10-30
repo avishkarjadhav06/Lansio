@@ -25,7 +25,7 @@ class _SplashscreenState extends State<Splashscreen> {
   }
 
   void navigateToScreen() async {
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(seconds: 0));
 
     final firebaseUser = FirebaseAuth.instance.currentUser;
     Logincontroller logincontrollerobj = Logincontroller();

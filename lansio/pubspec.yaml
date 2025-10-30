@@ -24,6 +24,8 @@ dependencies:
   file_picker: ^10.3.3
   url_launcher: ^6.3.2
   firebase_storage: ^12.4.10
+  async: ^2.13.0
+  google_generative_ai: ^0.4.7
 
 dev_dependencies:
   flutter_test:

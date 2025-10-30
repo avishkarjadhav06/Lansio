@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
 class ContractorEditprofile {
+
   FirebaseStorage firebaseStorageObj = FirebaseStorage.instance;
 
   FirebaseFirestore firebaseFirestoreObj = FirebaseFirestore.instance;
@@ -26,8 +27,8 @@ class ContractorEditprofile {
     return url;
   }
 
-  // Future<void> addData({required Map<String, dynamic> data}) {
-  //   log("data added to database");
-  //   firebaseFirestoreObj.collection("Contractors").doc(userId).add(data);
-  // }
+  Future<void> addData({required Map<String, dynamic> data,required String? uid}) async {
+    log("data added to database");
+    await firebaseFirestoreObj.collection("Contractors").doc(uid).set(data);
+  }
 }
