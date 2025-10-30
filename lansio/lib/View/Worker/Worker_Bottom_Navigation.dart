@@ -114,24 +114,7 @@ class _WorkerBottomNavigationState extends State<WorkerBottomNavigation> {
 
   // Corrected method to return List<Widget> instead of List<Widget>?
   List<Widget> getPageActions(int index) {
-    if (index == 0) {
-      // Home page: add notification icon
-      return [
-        IconButton(
-          icon: const Icon(
-            Icons.notifications_none,
-            color: Colors.white,
-          ), // Changed to white for visibility
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const UserNotificationsPage(),
-              ),
-            );
-          },
-        ),
-      ];
-    } else if (index == 3) {
+    if (index == 3) {
       // Profile page: settings menu
       return [
         IconButton(
