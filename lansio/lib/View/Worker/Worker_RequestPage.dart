@@ -24,7 +24,7 @@ class WorkerRequest {
 }
 
 class WorkerRequestScreen extends StatefulWidget {
-  const WorkerRequestScreen({super.key});
+  const WorkerRequestScreen({super.key}); // Removed workerId parameter
 
   @override
   State<WorkerRequestScreen> createState() => _WorkerRequestScreenState();
@@ -96,10 +96,7 @@ class _WorkerRequestScreenState extends State<WorkerRequestScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: Colors.green.shade400,
-        content: Text(
-          message,
-          style: const TextStyle(color: Colors.white),
-        ),
+        content: Text(message, style: const TextStyle(color: Colors.white)),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -110,73 +107,33 @@ class _WorkerRequestScreenState extends State<WorkerRequestScreen>
     final Color primaryGreen = Colors.green.shade600;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Worker Requests',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: primaryGreen,
-      ),
-      body: Stack(
-        children: [
-          // 🌄 Background Image
-          Container(
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: NetworkImage(
-                  "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=800&q=80",
-                ), // Landscaping-related image
-                fit: BoxFit.cover,
-                colorFilter: ColorFilter.mode(
-                  Colors.greenAccent,
-                  BlendMode.overlay,
+      backgroundColor: const Color(0xFFF1EDE1), // soft beige background
+      body: FadeTransition(
+        opacity: _fadeAnimation,
+        child: _requests.isEmpty
+            ? const Center(
+                child: Text(
+                  'No new worker requests.',
+                  style: TextStyle(fontSize: 16, color: Colors.black54),
                 ),
+              )
+            : ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: _requests.length,
+                itemBuilder: (context, index) {
+                  final request = _requests[index];
+                  return _buildRequestCard(request, index, primaryGreen);
+                },
               ),
-            ),
-          ),
-
-          // 🌿 Gradient overlay for readability
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.green.withOpacity(0.5),
-                  Colors.transparent,
-                ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
-          ),
-
-          // ✨ Request List with animation
-          FadeTransition(
-            opacity: _fadeAnimation,
-            child: _requests.isEmpty
-                ? const Center(
-                    child: Text(
-                      'No new worker requests.',
-                      style: TextStyle(fontSize: 16, color: Colors.white70),
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: _requests.length,
-                    itemBuilder: (context, index) {
-                      final request = _requests[index];
-                      return _buildRequestCard(request, index, primaryGreen);
-                    },
-                  ),
-          ),
-        ],
       ),
     );
   }
 
-  Widget _buildRequestCard(WorkerRequest request, int index, Color primaryGreen) {
+  Widget _buildRequestCard(
+    WorkerRequest request,
+    int index,
+    Color primaryGreen,
+  ) {
     return ScaleTransition(
       scale: Tween<double>(begin: 0.95, end: 1).animate(
         CurvedAnimation(
@@ -186,7 +143,7 @@ class _WorkerRequestScreenState extends State<WorkerRequestScreen>
       ),
       child: Card(
         margin: const EdgeInsets.only(bottom: 16),
-        color: Colors.white.withOpacity(0.9),
+        color: Colors.white,
         elevation: 4,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         child: Padding(
@@ -204,7 +161,10 @@ class _WorkerRequestScreenState extends State<WorkerRequestScreen>
                       color: Colors.green.shade100,
                       border: Border.all(color: Colors.green.shade300),
                     ),
-                    child: const Icon(Icons.person_outline, color: Colors.green),
+                    child: const Icon(
+                      Icons.person_outline,
+                      color: Colors.green,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -220,23 +180,33 @@ class _WorkerRequestScreenState extends State<WorkerRequestScreen>
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text('- Skill Set: ${request.skillSet}',
-                            style: GoogleFonts.poppins(color: Colors.black54)),
+                        Text(
+                          '- Skill Set: ${request.skillSet}',
+                          style: GoogleFonts.poppins(color: Colors.black54),
+                        ),
                         const SizedBox(height: 4),
-                        Text('- Location: ${request.location}',
-                            style: GoogleFonts.poppins(color: Colors.black54)),
+                        Text(
+                          '- Location: ${request.location}',
+                          style: GoogleFonts.poppins(color: Colors.black54),
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
               const Divider(height: 24, thickness: 0.5),
-              Text('Experience: ${request.experience}',
-                  style: GoogleFonts.poppins(fontSize: 14)),
+              Text(
+                'Experience: ${request.experience}',
+                style: GoogleFonts.poppins(fontSize: 14),
+              ),
               const SizedBox(height: 8),
-              Text('Availability:',
-                  style: GoogleFonts.poppins(
-                      fontSize: 14, fontWeight: FontWeight.w600)),
+              Text(
+                'Availability:',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 4),
               Container(
                 width: double.infinity,
@@ -246,8 +216,10 @@ class _WorkerRequestScreenState extends State<WorkerRequestScreen>
                   borderRadius: BorderRadius.circular(8.0),
                   border: Border.all(color: Colors.green.shade100),
                 ),
-                child: Text(request.availability,
-                    style: GoogleFonts.poppins(color: Colors.black54)),
+                child: Text(
+                  request.availability,
+                  style: GoogleFonts.poppins(color: Colors.black54),
+                ),
               ),
               const SizedBox(height: 16),
               if (!request.hasActioned)
@@ -280,7 +252,9 @@ class _WorkerRequestScreenState extends State<WorkerRequestScreen>
               else
                 Center(
                   child: Text(
-                    request.isAccepted ? 'Request Accepted' : 'Request Rejected',
+                    request.isAccepted
+                        ? 'Request Accepted'
+                        : 'Request Rejected',
                     style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,

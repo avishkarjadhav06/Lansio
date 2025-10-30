@@ -1,69 +1,67 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-class NotificationItem {
+// --- Notification Data Model (define once in your file) ---
+class NotificationPage {
   final String title;
   final String time;
   bool isRead;
 
-  NotificationItem({
+  NotificationPage({
     required this.title,
     required this.time,
     this.isRead = false,
   });
 }
 
+// --- Notification Screen Implementation ---
 class WorkerNotification extends StatefulWidget {
   const WorkerNotification({super.key});
 
   @override
-  State<WorkerNotification> createState() => _WorkerNotificationState();
+  State<WorkerNotification> createState() => _ContractorNotificationState();
 }
 
-class _WorkerNotificationState extends State<WorkerNotification>
-    with SingleTickerProviderStateMixin {
-  final List<NotificationItem> _notifications = [
-    NotificationItem(title: 'New Job Assigned', time: '5 min ago', isRead: false),
-    NotificationItem(title: 'Job Schedule Updated', time: '30 min ago', isRead: true),
-    NotificationItem(title: 'Site Location Changed', time: 'Today', isRead: false),
-    NotificationItem(title: 'Payment Processed', time: '2 days ago', isRead: true),
-    NotificationItem(title: 'Team Feedback Received', time: '3 days ago', isRead: false),
+class _ContractorNotificationState extends State<WorkerNotification> {
+  // Sample Data matching the sketch
+  final List<NotificationPage> _notifications = [
+    NotificationPage(
+      title: 'New Service Request',
+      time: '10 min ago',
+      isRead: false,
+    ),
+    NotificationPage(
+      title: 'Payment Confirmation',
+      time: '1 hour ago',
+      isRead: true,
+    ),
+    NotificationPage(
+      title: 'Feedback Received',
+      time: 'Yesterday',
+      isRead: false,
+    ),
+    NotificationPage(
+      title: 'Job Accepted/Rejected',
+      time: '2 days ago',
+      isRead: true,
+    ),
+    NotificationPage(
+      title: 'Contract Update',
+      time: '3 days ago',
+      isRead: false,
+    ),
   ];
 
-  late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
-    _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
+  // Function to remove the item from the list
   void _removeNotification(int index) {
     setState(() {
       final dismissedItem = _notifications.removeAt(index);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: Colors.green.shade300,
-          content: Text(
-            '${dismissedItem.title} removed',
-            style: const TextStyle(color: Colors.white),
-          ),
+          content: Text('${dismissedItem.title} removed'),
           action: SnackBarAction(
             label: 'UNDO',
-            textColor: Colors.white,
             onPressed: () {
+              // Re-insert the item if the user clicks UNDO
               setState(() {
                 _notifications.insert(index, dismissedItem);
               });
@@ -77,101 +75,83 @@ class _WorkerNotificationState extends State<WorkerNotification>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Notifications',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: Colors.green.shade400,
-        elevation: 2,
-      ),
-      body: Stack(
-        children: [
-          // 🌄 Background Image
-          Container(
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: NetworkImage(
-                  "https://images.unsplash.com/photo-1503264116251-35a269479413?auto=format&fit=crop&w=800&q=80",
-                ),
-                fit: BoxFit.cover,
-                colorFilter: ColorFilter.mode(
-                  Colors.green.withOpacity(0.2),
-                  BlendMode.darken,
-                ),
-              ),
-            ),
-          ),
+      // appBar: PreferredSize(
+      //   preferredSize: Size.fromHeight(40),
+      //   child: ClipRRect(
+      //     borderRadius: BorderRadiusGeometry.circular(20),
+      //     child: AppBar(
+      //       centerTitle: true,
+      //       title: Text("Notification",style: TextStyle(fontWeight: FontWeight.w600,color: Color.fromARGB(255, 255, 255, 255)),),
+      //       // 1. Set the background color to transparent
+      //       backgroundColor: Colors.transparent,
+      //       // 2. Remove the shadow (elevation)
+      //       elevation: 0,
 
-          // 🌫 Gradient overlay
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.green.withOpacity(0.5), Colors.transparent],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
+      //       // 3. Use the flexibleSpace property for the gradient
+      //       flexibleSpace: Container(
+      //         decoration: const BoxDecoration(
+      //           gradient: LinearGradient(
+      //             begin: Alignment.topLeft,
+      //             end: Alignment.bottomRight,
+      //             colors: <Color>[
+      //               Color.fromARGB(255, 90, 161, 75), // A light green
+      //               Color.fromARGB(255, 70, 227, 78), // A darker green
+      //             ],
+      //           ),
+      //         ),
+      //       ),
+      //     ),),),
+      backgroundColor: Colors.grey.shade50, // Light background for contrast
+      body: _notifications.isEmpty
+          ? const Center(
+              child: Text(
+                'No new notifications.',
+                style: TextStyle(fontSize: 16, color: Colors.grey),
               ),
-            ),
-          ),
+            )
+          : ListView.builder(
+              itemCount: _notifications.length,
+              itemBuilder: (context, index) {
+                final item = _notifications[index];
 
-          // ✨ Notification List
-          FadeTransition(
-            opacity: _fadeAnimation,
-            child: _notifications.isEmpty
-                ? const Center(
-                    child: Text(
-                      'No new notifications.',
-                      style: TextStyle(fontSize: 16, color: Colors.white70),
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.all(12),
-                    itemCount: _notifications.length,
-                    itemBuilder: (context, index) {
-                      final item = _notifications[index];
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 500),
-                        curve: Curves.easeInOut,
-                        margin: const EdgeInsets.symmetric(vertical: 8),
-                        child: Dismissible(
-                          key: Key(item.title + item.time),
-                          direction: DismissDirection.startToEnd,
-                          background: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.red.shade400,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            alignment: Alignment.centerLeft,
-                            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                            child: const Icon(Icons.delete, color: Colors.white),
-                          ),
-                          onDismissed: (direction) {
-                            _removeNotification(index);
-                          },
-                          child: NotificationCard(
-                            item: item,
-                            onCheckboxChanged: (bool? newValue) {
-                              setState(() {
-                                item.isRead = newValue ?? false;
-                              });
-                            },
-                          ),
-                        ),
-                      );
+                // --- Dismissible Widget for Swipe-to-Remove ---
+                return Dismissible(
+                  key: Key(
+                    item.title + item.time,
+                  ), // Unique key for Dismissible
+                  direction: DismissDirection.startToEnd, // Only swipe right
+                  // The background shown during the swipe
+                  background: Container(
+                    color: Colors.red.shade700,
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+
+                  // Action when the item is dismissed
+                  onDismissed: (direction) {
+                    _removeNotification(index);
+                  },
+
+                  // --- Notification Card ---
+                  child: NotificationCard(
+                    item: item,
+                    onCheckboxChanged: (bool? newValue) {
+                      setState(() {
+                        item.isRead = newValue ?? false;
+                      });
                     },
                   ),
-          ),
-        ],
-      ),
+                );
+              },
+            ),
     );
   }
 }
 
+// --- 3. Individual Notification Card Widget ---
 class NotificationCard extends StatelessWidget {
-  final NotificationItem item;
+  final NotificationPage item;
   final ValueChanged<bool?> onCheckboxChanged;
 
   const NotificationCard({
@@ -182,53 +162,58 @@ class NotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = item.isRead ? Colors.green.shade100 : Colors.green.shade400;
+    // The visual style of the box around the text in your sketch
+    final Color borderColor = item.isRead
+        ? Colors.grey.shade300
+        : Colors.green.shade700;
 
     return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.85),
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8.0),
+        // Add border to mimic the boxes drawn in the sketch
         border: Border.all(
           color: borderColor,
-          width: item.isRead ? 1.0 : 2.0,
+          width: item.isRead ? 1.0 : 2.0, // Thicker border for unread
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.green.withOpacity(0.2),
-            blurRadius: 8,
-            offset: const Offset(2, 4),
+            color: Colors.black.withOpacity(0.05),
+            spreadRadius: 1,
+            blurRadius: 3,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Title
+          // --- Notification Title ---
           Expanded(
             child: Text(
               item.title,
-              style: GoogleFonts.poppins(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: item.isRead ? FontWeight.normal : FontWeight.bold,
-                color: Colors.black87,
+                color: item.isRead ? Colors.black54 : Colors.black87,
               ),
             ),
           ),
 
-          // Time + Checkbox
+          // --- Time and Checkbox (Corner Elements) ---
           Row(
             children: [
+              // Time in the corner
               Text(
                 item.time,
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  color: Colors.grey.shade700,
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
               const SizedBox(width: 8),
+              // Checkbox
               SizedBox(
-                width: 24,
+                width: 24, // Control the size of the checkbox area
                 height: 24,
                 child: Checkbox(
                   value: item.isRead,
@@ -245,3 +230,5 @@ class NotificationCard extends StatelessWidget {
     );
   }
 }
+
+// --- Example Main Function to Run the App ---

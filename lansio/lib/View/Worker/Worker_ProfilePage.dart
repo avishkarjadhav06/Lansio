@@ -1,301 +1,562 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'dart:io';
-import 'package:image_picker/image_picker.dart'; // <-- add this in pubspec.yaml dependencies
+import 'package:lansio/View/Worker/Worker_EditProfile.dart';
 
+// --- Worker Profile Data Model ---
 class WorkerProfile {
   final String name;
-  final String location;
+  final String phoneNo;
+  final String aboutUs;
   final double rating;
-  final String bio;
-  final List<String> skills;
-  final String experience;
   final List<String> postUrls;
+  final String? profileUrl;
+  final String? coverUrl;
+  final String? email;
 
   const WorkerProfile({
     required this.name,
-    required this.location,
+    required this.phoneNo,
+    required this.aboutUs,
     required this.rating,
-    required this.bio,
-    required this.skills,
-    required this.experience,
     required this.postUrls,
+    this.profileUrl,
+    this.coverUrl,
+    this.email,
   });
-}
 
-class WorkerProfileScreen extends StatefulWidget {
-  const WorkerProfileScreen({super.key});
-
-  @override
-  State<WorkerProfileScreen> createState() => _WorkerProfileScreenState();
-}
-
-class _WorkerProfileScreenState extends State<WorkerProfileScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _fadeIn;
-
-  final Color primaryGreen = const Color(0xFF4CAF50);
-  final Color lightGreen = const Color(0xFFC8E6C9);
-
-  List<String> uploadedSamples = [];
-
-  WorkerProfile _profileData = const WorkerProfile(
-    name: "John Doe",
-    location: "Mumbai, Maharashtra",
-    rating: 4.7,
-    bio:
-        "Professional landscaper with 8 years of experience. Specializes in garden redesign and sustainable landscaping.",
-    skills: ["Gardening", "Tree Planting", "Landscape Design"],
-    experience: "8 Years",
-    postUrls: [
-      "https://images.unsplash.com/photo-1501004318641-b39e6451bec6",
-      "https://images.unsplash.com/photo-1501004318641-b39e6451bec6",
-    ],
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 2));
-    _fadeIn = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _editProfileDialog() async {
-    final nameController = TextEditingController(text: _profileData.name);
-    final bioController = TextEditingController(text: _profileData.bio);
-
-    await showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text("Edit Profile"),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(controller: nameController, decoration: const InputDecoration(labelText: "Name")),
-            TextField(controller: bioController, decoration: const InputDecoration(labelText: "Bio")),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Cancel"),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              setState(() {
-                _profileData = WorkerProfile(
-                  name: nameController.text,
-                  location: _profileData.location,
-                  rating: _profileData.rating,
-                  bio: bioController.text,
-                  skills: _profileData.skills,
-                  experience: _profileData.experience,
-                  postUrls: _profileData.postUrls,
-                );
-              });
-              Navigator.pop(context);
-            },
-            child: const Text("Save "),
-          ),
-        ],
-      ),
+  // Factory constructor to create from Firestore data
+  factory WorkerProfile.fromFirestore(Map<String, dynamic> data) {
+    return WorkerProfile(
+      name: data['name'] ?? 'Worker Name Not Set',
+      phoneNo: data['phoneNo'] ?? 'Phone not set',
+      aboutUs:
+          data['aboutUs'] ??
+          'No bio available. Please edit your profile to add one.',
+      rating: (data['rating'] as num?)?.toDouble() ?? 4.5,
+      postUrls: List<String>.from(data['postUrls'] ?? []),
+      profileUrl: data['profileUrl'],
+      coverUrl: data['coverUrl'],
+      email: data['email'],
     );
   }
 
-  Future<void> _pickWorkSample() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
-    if (picked != null) {
-      setState(() {
-        uploadedSamples.add(picked.path);
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Work sample uploaded!")),
-      );
-    }
+  // Helper method for creating an editable copy
+  WorkerProfile copyWith({
+    String? name,
+    String? phoneNo,
+    String? aboutUs,
+    double? rating,
+    List<String>? postUrls,
+    String? profileUrl,
+    String? coverUrl,
+    String? email,
+  }) {
+    return WorkerProfile(
+      name: name ?? this.name,
+      phoneNo: phoneNo ?? this.phoneNo,
+      aboutUs: aboutUs ?? this.aboutUs,
+      rating: rating ?? this.rating,
+      postUrls: postUrls ?? this.postUrls,
+      profileUrl: profileUrl ?? this.profileUrl,
+      coverUrl: coverUrl ?? this.coverUrl,
+      email: email ?? this.email,
+    );
+  }
+}
+
+// --- The Main Worker Profile Screen Widget ---
+class WorkerProfilePage extends StatefulWidget {
+  const WorkerProfilePage({super.key});
+
+  @override
+  State<WorkerProfilePage> createState() => _WorkerProfilePageState();
+}
+
+class _WorkerProfilePageState extends State<WorkerProfilePage> {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  WorkerProfile get _emptyWorkerProfile => WorkerProfile(
+    name: '',
+    phoneNo: '',
+    aboutUs: '',
+    rating: 4.5,
+    postUrls: [],
+    profileUrl: null,
+    coverUrl: null,
+    email: null,
+  );
+
+  // Real-time stream for worker data (Reads from 'workers' collection)
+  Stream<WorkerProfile?> get workerDataStream {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) return Stream.value(null);
+
+    return _firestore.collection('workers').doc(userId).snapshots().map((
+      snapshot,
+    ) {
+      if (snapshot.exists && snapshot.data() != null) {
+        return WorkerProfile.fromFirestore(snapshot.data()!);
+      }
+      return null;
+    });
+  }
+
+  void _handleAddPost() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Add Post functionality will be implemented'),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final userId = _auth.currentUser?.uid;
+
+    if (userId == null) {
+      return _buildLoginPrompt();
+    }
+
     return Scaffold(
-      backgroundColor: lightGreen,
-      appBar: AppBar(
-        backgroundColor: Colors.green.shade300.withOpacity(0.9),
-        title: const Text("Worker Profile", style: TextStyle(color: Colors.white)),
-        centerTitle: true,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.edit, color: Colors.white),
-            onPressed: _editProfileDialog,
-          )
-        ],
-      ),
-      body: FadeTransition(
-        opacity: _fadeIn,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _buildProfileHeader(context),
-              const Divider(height: 20, thickness: 1, indent: 20, endIndent: 20),
-              _buildAboutMeSection(),
-              const Divider(height: 20, thickness: 1, indent: 20, endIndent: 20),
-              _buildSkillsSection(),
-              const Divider(height: 20, thickness: 1, indent: 20, endIndent: 20),
-              _buildPostsSection(),
-              const SizedBox(height: 100),
-            ],
-          ),
-        ),
+      backgroundColor: const Color.fromARGB(255, 233, 234, 232),
+      body: StreamBuilder<WorkerProfile?>(
+        stream: workerDataStream,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          }
+
+          if (!snapshot.hasData || snapshot.data == null) {
+            return _buildNoData();
+          }
+
+          final profileData = snapshot.data!;
+          return _buildProfileWithData(profileData);
+        },
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _pickWorkSample,
-        icon: const Icon(Icons.upload),
-        label: const Text('Upload Sample'),
-        backgroundColor: primaryGreen,
+        onPressed: _handleAddPost,
+        icon: const Icon(Icons.add_a_photo_outlined),
+        label: const Text('Add Post'),
+        backgroundColor: const Color.fromARGB(255, 90, 161, 75),
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endContained,
+    );
+  }
+
+  Widget _buildLoginPrompt() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.person_off, size: 60, color: Colors.grey),
+          const SizedBox(height: 16),
+          const Text("Please login to view worker profile"),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () {
+              // Add your login navigation here
+            },
+            child: const Text("Login"),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildProfileHeader(BuildContext context) {
+  Widget _buildNoData() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.error_outline, size: 60, color: Colors.grey),
+          const SizedBox(height: 16),
+          const Text("No worker profile data found"),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => EditWorkerProfile(
+                    currentProfile: _emptyWorkerProfile,
+                    onProfileUpdated: (updatedProfile) {
+                      setState(() {});
+                    },
+                  ),
+                ),
+              );
+            },
+            child: const Text("Create Profile"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileWithData(WorkerProfile profileData) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          _buildProfileHeader(context, profileData),
+          const Divider(height: 20, thickness: 1, indent: 20, endIndent: 20),
+          _buildAboutUsSection(profileData),
+          const Divider(height: 20, thickness: 1, indent: 20, endIndent: 20),
+          _buildContactInfoSection(profileData),
+          const Divider(height: 20, thickness: 1, indent: 20, endIndent: 20),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Recent Projects & Media',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+          if (profileData.postUrls.isNotEmpty)
+            _buildPostsGrid(context, profileData)
+          else
+            _buildNoPostsPlaceholder(),
+          const SizedBox(height: 80),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileHeader(BuildContext context, WorkerProfile profileData) {
     const double coverHeight = 180.0;
     const double profilePictureRadius = 50.0;
     const double stackHeight = coverHeight + profilePictureRadius;
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         SizedBox(
           height: stackHeight,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
+              // Cover Image - Using dynamic coverUrl from Firestore
               Container(
                 height: coverHeight,
                 width: double.infinity,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(20),
+                    bottomRight: Radius.circular(20),
+                  ),
                   image: DecorationImage(
-                    image: NetworkImage(
-                        "https://images.unsplash.com/photo-1501004318641-b39e6451bec6"),
+                    image: _getCoverImage(profileData.coverUrl),
                     fit: BoxFit.cover,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(20),
+                      bottomRight: Radius.circular(20),
+                    ),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withOpacity(0.0),
+                        Colors.black.withOpacity(0.2),
+                      ],
+                    ),
                   ),
                 ),
               ),
+
+              // Profile Picture and Edit Button
               Positioned(
                 bottom: 0,
                 left: 0,
                 right: 0,
                 child: Center(
-                  child: CircleAvatar(
-                    radius: profilePictureRadius,
-                    backgroundImage: const NetworkImage(
-                        "https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d"),
-                    backgroundColor: Colors.grey.shade300,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      // Profile Picture with white border/ring
+                      Container(
+                        padding: const EdgeInsets.all(4.0),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Theme.of(context).scaffoldBackgroundColor,
+                        ),
+                        child: CircleAvatar(
+                          radius: profilePictureRadius,
+                          backgroundColor: Colors.grey.shade200,
+                          backgroundImage: _getProfileImage(
+                            profileData.profileUrl,
+                          ),
+                        ),
+                      ),
+
+                      // Edit Icon Button
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                // NEW (correct) - Use this:
+                                builder: (context) => EditWorkerProfile(
+                                  currentProfile:
+                                      profileData, // ✅ Correct parameter
+                                  onProfileUpdated: (updatedProfile) {
+                                    setState(() {});
+                                  },
+                                ),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color.fromARGB(255, 90, 161, 75),
+                              border: Border.all(
+                                color: Theme.of(
+                                  context,
+                                ).scaffoldBackgroundColor,
+                                width: 3,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.edit,
+                              color: Colors.white,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ],
           ),
         ),
+
         const SizedBox(height: 16),
-        Text(_profileData.name,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 6),
-        Text(_profileData.location,
-            style: const TextStyle(fontSize: 16, color: Colors.black54)),
-        const SizedBox(height: 6),
+        Text(
+          profileData.name,
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF333333),
+          ),
+        ),
+        const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.star_rounded, color: Colors.amber),
-            Text('${_profileData.rating} Rating'),
+            Icon(Icons.phone, size: 18, color: Colors.blueGrey.shade400),
+            const SizedBox(width: 4),
+            Text(
+              profileData.phoneNo,
+              style: TextStyle(fontSize: 16, color: Colors.blueGrey.shade700),
+            ),
+            const SizedBox(width: 16),
+            const Icon(Icons.star_rounded, color: Colors.amber, size: 20),
+            const SizedBox(width: 4),
+            Text(
+              '${profileData.rating.toStringAsFixed(1)} Rating',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF333333),
+              ),
+            ),
           ],
         ),
+        const SizedBox(height: 24),
       ],
     );
   }
 
-  Widget _buildAboutMeSection() {
+  ImageProvider _getProfileImage(String? imageUrl) {
+    if (imageUrl != null && imageUrl.isNotEmpty) {
+      return NetworkImage(imageUrl);
+    } else {
+      return const NetworkImage(
+        "https://sm.ign.com/ign_pk/cover/a/avatar-gen/avatar-generations_rpge.jpg",
+      );
+    }
+  }
+
+  ImageProvider _getCoverImage(String? imageUrl) {
+    if (imageUrl != null && imageUrl.isNotEmpty) {
+      return NetworkImage(imageUrl);
+    } else {
+      return const NetworkImage(
+        "https://placehold.co/600x400/007AFF/ffffff?text=Worker+Cover",
+      );
+    }
+  }
+
+  Widget _buildAboutUsSection(WorkerProfile profileData) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('About Me',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          const Text(
+            'About Us',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.blueGrey.shade50,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(_profileData.bio, textAlign: TextAlign.justify),
+            child: Text(
+              profileData.aboutUs,
+              style: TextStyle(
+                fontSize: 16,
+                height: 1.4,
+                color: Colors.blueGrey.shade800,
+              ),
+              textAlign: TextAlign.justify,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSkillsSection() {
+  Widget _buildContactInfoSection(WorkerProfile profileData) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Skills',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          const Text(
+            'Contact Information',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: _profileData.skills
-                .map((s) => Chip(
-                      label: Text(s),
-                      backgroundColor: primaryGreen.withOpacity(0.8),
-                      labelStyle: const TextStyle(color: Colors.white),
-                    ))
-                .toList(),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.blueGrey.shade50,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                if (profileData.email != null && profileData.email!.isNotEmpty)
+                  _buildContactRow(Icons.email, 'Email', profileData.email!),
+                if (profileData.phoneNo.isNotEmpty)
+                  _buildContactRow(Icons.phone, 'Phone', profileData.phoneNo),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPostsSection() {
-    final allSamples = [..._profileData.postUrls, ...uploadedSamples];
+  Widget _buildContactRow(IconData icon, String label, String value) {
     return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
         children: [
-          const Text('My Work Samples',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3, crossAxisSpacing: 4, mainAxisSpacing: 4),
-            itemCount: allSamples.length,
-            itemBuilder: (_, i) {
-              final url = allSamples[i];
-              return ClipRRect(
+          Icon(icon, color: const Color.fromARGB(255, 90, 161, 75), size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(fontSize: 14, color: Colors.grey),
+                ),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPostsGrid(BuildContext context, WorkerProfile profileData) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          crossAxisSpacing: 4.0,
+          mainAxisSpacing: 4.0,
+          childAspectRatio: 1.0,
+        ),
+        itemCount: profileData.postUrls.length,
+        itemBuilder: (context, index) {
+          final url = profileData.postUrls[index];
+          return AspectRatio(
+            aspectRatio: 1.0,
+            child: Container(
+              decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                child: url.startsWith('http')
-                    ? Image.network(url, fit: BoxFit.cover)
-                    : Image.file(File(url), fit: BoxFit.cover),
-              );
-            },
-          ),
-        ],
+                color: Colors.grey.shade200,
+                image: DecorationImage(
+                  image: NetworkImage(url),
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildNoPostsPlaceholder() {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(32.0),
+        child: Column(
+          children: [
+            Icon(Icons.photo_library_outlined, size: 40, color: Colors.grey),
+            SizedBox(height: 8),
+            Text(
+              "No projects posted yet.",
+              style: TextStyle(fontSize: 16, color: Colors.grey),
+            ),
+            Text(
+              "Tap 'Add Post' to showcase your work!",
+              style: TextStyle(fontSize: 16, color: Colors.grey),
+            ),
+          ],
+        ),
       ),
     );
   }
