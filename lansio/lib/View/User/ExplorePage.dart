@@ -1,12 +1,12 @@
-// ignore_for_file: file_names
-import 'package:async/async.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:async/async.dart';
 import 'package:lansio/services/gemini_service.dart';
 
 class Explorepage extends StatefulWidget {
   final int initialTabIndex;
-  const Explorepage({super.key, required this.initialTabIndex});
+
+  const Explorepage({super.key, this.initialTabIndex = 0});
 
   @override
   State<Explorepage> createState() => _ExplorepageState();
@@ -15,45 +15,19 @@ class Explorepage extends StatefulWidget {
 class _ExplorepageState extends State<Explorepage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = '';
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Your existing lists...
-  final List<Map<String, dynamic>> contractors = [
-    {
-      'name': 'Ramesh Patil',
-      'type': 'Civil Contractor',
-      'address': 'Pune, Maharashtra',
-      'rating': 4.8,
-      'image': 'https://randomuser.me/api/portraits/men/31.jpg',
-      'connected': false,
-    },
-  ];
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
 
-  final List<Map<String, dynamic>> workers = [
-    {
-      'name': 'Vikas Jadhav',
-      'type': 'Plumber',
-      'address': 'Kolhapur, Maharashtra',
-      'rating': 4.6,
-      'image': 'https://randomuser.me/api/portraits/men/55.jpg',
-      'connected': false,
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 4, vsync: this);
+    _tabController.index = widget.initialTabIndex;
+  }
 
-  final List<Map<String, dynamic>> requests = [
-    {
-      'name': 'Ramesh Patil',
-      'type': 'Civil Contractor',
-      'address': 'Pune, Maharashtra',
-      'rating': 4.8,
-      'image': 'https://randomuser.me/api/portraits/men/31.jpg',
-      'status': 'Pending',
-    },
-  ];
-
-  // Search function
+  // 🔍 Search function
   Stream<List<QuerySnapshot>> _searchAll(String query) {
     if (query.isEmpty) return Stream.value([]);
 
@@ -73,25 +47,19 @@ class _ExplorepageState extends State<Explorepage>
   }
 
   @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 4, vsync: this);
-    _tabController.index = widget.initialTabIndex;
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF0F6F3),
       body: SafeArea(
         child: Column(
           children: [
-            // 🔍 Search Bar
+            // 🌿 Search Bar
             Padding(
               padding: const EdgeInsets.all(12.0),
               child: TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  hintText: 'Search for contractors, workers, or designs...',
+                  hintText: 'Search for contractors or workers...',
                   prefixIcon: Icon(Icons.search, color: Colors.green.shade800),
                   filled: true,
                   fillColor: Colors.green.shade50,
@@ -113,7 +81,7 @@ class _ExplorepageState extends State<Explorepage>
                 ),
                 onChanged: (value) {
                   setState(() {
-                    _searchQuery = value;
+                    _searchQuery = value.trim();
                   });
                 },
               ),
@@ -128,7 +96,7 @@ class _ExplorepageState extends State<Explorepage>
               tabs: const [
                 Tab(text: "Contractors"),
                 Tab(text: "Workers"),
-                Tab(text: "My Requests"),
+                Tab(text: "Requests"),
                 Tab(text: "Designs"),
               ],
             ),
@@ -138,35 +106,15 @@ class _ExplorepageState extends State<Explorepage>
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  // Contractors Tab
                   _searchQuery.isNotEmpty
                       ? _buildSearchResults('contractors')
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(12),
-                          itemCount: contractors.length,
-                          itemBuilder: (context, index) {
-                            return _buildProfileCard(contractors[index], true);
-                          },
-                        ),
+                      : _buildProfilesList('contractors'),
 
                   _searchQuery.isNotEmpty
                       ? _buildSearchResults('workers')
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(12),
-                          itemCount: workers.length,
-                          itemBuilder: (context, index) {
-                            return _buildProfileCard(workers[index], true);
-                          },
-                        ),
+                      : _buildProfilesList('workers'),
 
-                  ListView.builder(
-                    padding: const EdgeInsets.all(12),
-                    itemCount: requests.length,
-                    itemBuilder: (context, index) {
-                      return _buildRequestCard(requests[index]);
-                    },
-                  ),
-
+                  _buildRequestsList(),
                   _buildDesignChatbot(context),
                 ],
               ),
@@ -177,256 +125,280 @@ class _ExplorepageState extends State<Explorepage>
     );
   }
 
-  Widget _buildSearchResults(String collectionType) {
-    return StreamBuilder<List<QuerySnapshot>>(
-      stream: _searchAll(_searchQuery),
+  // 🔥 Firestore List
+  Widget _buildProfilesList(String collectionName) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: _firestore.collection(collectionName).snapshots(),
       builder: (context, snapshot) {
-        List<QueryDocumentSnapshot> results = [];
-        if (snapshot.hasData) {
-          if (collectionType == 'contractors') {
-            results = snapshot.data![0].docs;
-          } else if (collectionType == 'workers') {
-            results = snapshot.data![1].docs;
-          }
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator(color: Colors.green));
+        }
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const Center(child: Text("No profiles found"));
         }
 
-        if (results.isEmpty) {
-          return const Center(child: Text('No results found'));
-        }
+        final profiles = snapshot.data!.docs;
 
         return ListView.builder(
           padding: const EdgeInsets.all(12),
-          itemCount: results.length,
+          itemCount: profiles.length,
           itemBuilder: (context, index) {
-            final doc = results[index];
-            final data = doc.data() as Map<String, dynamic>;
-            return _buildProfileCard(data, true);
+            final profile = profiles[index].data() as Map<String, dynamic>;
+
+            final name = profile['name'] ?? 'Unnamed';
+            final email = profile['email'] ?? '';
+            final rating = profile['rating']?.toString() ?? '4.5';
+            final description = profile['aboutUs'] ?? profile['bio'] ?? 'No details available';
+            final imageUrl = profile['profileImage'] ?? profile['profileUrl'] ?? '';
+
+            return _buildProfileCard(
+              name: name,
+              email: email,
+              rating: rating,
+              description: description,
+              imageUrl: imageUrl,
+            );
           },
         );
       },
     );
   }
 
-  Widget _buildProfileCard(Map<String, dynamic> item, bool isConnectable) {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: 3,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CircleAvatar(
-              radius: 35,
-              backgroundImage: NetworkImage(item['image']),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+  // 🔍 Search Results
+  Widget _buildSearchResults(String collectionName) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: _firestore
+          .collection(collectionName)
+          .where('name', isGreaterThanOrEqualTo: _searchQuery)
+          .where('name', isLessThan: _searchQuery + 'z')
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator(color: Colors.green));
+        }
+        final results = snapshot.data!.docs;
+        if (results.isEmpty) {
+          return const Center(child: Text("No matching profiles found"));
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.all(12),
+          itemCount: results.length,
+          itemBuilder: (context, index) {
+            final profile = results[index].data() as Map<String, dynamic>;
+            final name = profile['name'] ?? 'Unnamed';
+            final email = profile['email'] ?? '';
+            final rating = profile['rating']?.toString() ?? '4.5';
+            final description = profile['aboutUs'] ?? profile['bio'] ?? 'No details available';
+            final imageUrl = profile['profileImage'] ?? profile['profileUrl'] ?? '';
+
+            return _buildProfileCard(
+              name: name,
+              email: email,
+              rating: rating,
+              description: description,
+              imageUrl: imageUrl,
+            );
+          },
+        );
+      },
+    );
+  }
+
+  // 💳 Profile Card UI
+  Widget _buildProfileCard({
+    required String name,
+    required String email,
+    required String rating,
+    required String description,
+    required String imageUrl,
+  }) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Profile Row
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Profile Image
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image(
+                  image: _getImage(imageUrl),
+                  width: 70,
+                  height: 70,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    width: 70,
+                    height: 70,
+                    color: Colors.grey.shade300,
+                    child: const Icon(Icons.person, color: Colors.grey, size: 40),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+
+              // Profile Details
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            color: Colors.black87)),
+                    const SizedBox(height: 4),
+                    Text(email,
+                        style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 13,
+                            overflow: TextOverflow.ellipsis)),
+                    const SizedBox(height: 6),
+                    Text(
+                      description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.black54, fontSize: 14),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 10),
+
+          // Buttons Row (Smaller & Cleaner)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              SizedBox(
+                height: 34,
+                child: ElevatedButton.icon(
+                  onPressed: () {},
+                  icon: const Icon(Icons.message, size: 16, color: Colors.white),
+                  label: const Text("Message", style: TextStyle(fontSize: 13)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color.fromARGB(255, 72, 152, 76),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: 34,
+                child: ElevatedButton.icon(
+                  onPressed: () {},
+                  icon: const Icon(Icons.send, size: 16, color: Colors.white),
+                  label: const Text("Request", style: TextStyle(fontSize: 13)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color.fromARGB(255, 220, 153, 70),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              ),
+              Row(
                 children: [
-                  Text(
-                    item['name'],
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    item['type'],
-                    style: const TextStyle(color: Colors.black54, fontSize: 14),
-                  ),
-                  Text(
-                    item['address'],
-                    style: const TextStyle(color: Colors.black54, fontSize: 13),
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      Icon(Icons.star, color: Colors.amber, size: 18),
-                      Text(
-                        item['rating'].toString(),
-                        style: const TextStyle(color: Colors.black54),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  if (isConnectable)
-                    Row(
-                      children: [
-                        // Connect / Connected Button
-                        StatefulBuilder(
-                          builder: (context, setStateSB) {
-                            bool connected = item['connected'];
-                            return ElevatedButton(
-                              onPressed: () {
-                                setStateSB(() {
-                                  item['connected'] = !item['connected'];
-                                });
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: connected
-                                    ? Colors.white
-                                    : Colors.green.shade700,
-                                side: connected
-                                    ? BorderSide(color: Colors.green.shade700)
-                                    : BorderSide.none,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              child: Text(
-                                connected ? "Connected" : "Connect",
-                                style: TextStyle(
-                                  color: connected
-                                      ? Colors.green.shade700
-                                      : Colors.white,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        OutlinedButton(
-                          onPressed: () {},
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: Colors.green.shade700),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          child: const Text("Message"),
-                        ),
-                      ],
-                    ),
+                  const Icon(Icons.star, color: Colors.amber, size: 18),
+                  Text(rating,
+                      style: const TextStyle(
+                          color: Colors.black87, fontWeight: FontWeight.bold)),
                 ],
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildRequestCard(Map<String, dynamic> item) {
-    Color statusColor;
-    if (item['status'] == "Pending") {
-      statusColor = Colors.orange;
-    } else if (item['status'] == "Accepted") {
-      statusColor = Colors.green;
-    } else {
-      statusColor = Colors.red;
+  ImageProvider _getImage(String? imageUrl) {
+    if (imageUrl != null && imageUrl.isNotEmpty) {
+      if (imageUrl.startsWith('http')) {
+        return NetworkImage(imageUrl);
+      } else if (imageUrl.startsWith('assets/')) {
+        return AssetImage(imageUrl);
+      }
     }
+    return const AssetImage("assets/userprofile.jpeg");
+  }
 
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      elevation: 3,
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 35,
-              backgroundImage: NetworkImage(item['image']),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item['name'],
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+  // 📨 Requests Tab
+  Widget _buildRequestsList() {
+    return StreamBuilder<QuerySnapshot>(
+      stream: _firestore.collection('requests').snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final requests = snapshot.data!.docs;
+
+        if (requests.isEmpty) {
+          return const Center(child: Text("No requests available"));
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.all(12),
+          itemCount: requests.length,
+          itemBuilder: (context, index) {
+            final req = requests[index].data() as Map<String, dynamic>;
+            final name = req['name'] ?? 'Unknown';
+            final type = req['type'] ?? 'General';
+            final status = req['status'] ?? 'Pending';
+            final image = req['image'] ?? '';
+
+            Color statusColor;
+            if (status == "Pending") {
+              statusColor = Colors.orange;
+            } else if (status == "Accepted") {
+              statusColor = Colors.green;
+            } else {
+              statusColor = Colors.red;
+            }
+
+            return Card(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+              elevation: 3,
+              margin: const EdgeInsets.only(bottom: 12),
+              child: ListTile(
+                leading: CircleAvatar(backgroundImage: NetworkImage(image)),
+                title: Text(name),
+                subtitle: Text(type),
+                trailing: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: statusColor,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  Text(
-                    item['type'],
-                    style: const TextStyle(color: Colors.black54, fontSize: 14),
-                  ),
-                  Text(
-                    item['address'],
-                    style: const TextStyle(color: Colors.black54, fontSize: 13),
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      Icon(Icons.star, color: Colors.amber, size: 18),
-                      Text(
-                        item['rating'].toString(),
-                        style: const TextStyle(color: Colors.black54),
-                      ),
-                    ],
-                  ),
-                ],
+                  child: Text(status, style: const TextStyle(color: Colors.white)),
+                ),
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: statusColor,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                item['status'],
-                style: const TextStyle(color: Colors.white),
-              ),
-            ),
-          ],
-        ),
-      ),
+            );
+          },
+        );
+      },
     );
   }
 
-  //   Widget _buildDesignChatbot(BuildContext context) {
-  //     return Center(
-  //       child: Padding(
-  //         padding: const EdgeInsets.all(16),
-  //         child: Column(
-  //           mainAxisAlignment: MainAxisAlignment.center,
-  //           children: [
-  //             const Icon(
-  //               Icons.chat_bubble_outline,
-  //               size: 60,
-  //               color: Colors.green,
-  //             ),
-  //             const SizedBox(height: 10),
-  //             const Text(
-  //               "Upload your land or room photo to get AI-based design suggestions!",
-  //               textAlign: TextAlign.center,
-  //               style: TextStyle(fontSize: 16, color: Colors.black87),
-  //             ),
-  //             const SizedBox(height: 20),
-  //             ElevatedButton.icon(
-  //               onPressed: () {
-  //                 // Upload Image Logic
-  //               },
-  //               icon: const Icon(Icons.upload),
-  //               label: const Text("Upload Image"),
-  //               style: ElevatedButton.styleFrom(
-  //                 backgroundColor: Colors.green.shade700,
-  //                 shape: RoundedRectangleBorder(
-  //                   borderRadius: BorderRadius.circular(20),
-  //                 ),
-  //               ),
-  //             ),
-  //           ],
-  //         ),
-  //       ),
-  //     );
-  //   }
-
-  //   @override
-  //   void dispose() {
-  //     _searchController.dispose();
-  //     _tabController.dispose();
-  //     super.dispose();
-  //   }
-  // }
-
+  // 🎨 Designs Tab
   Widget _buildDesignChatbot(BuildContext context) {
     final TextEditingController _controller = TextEditingController();
     final GeminiService _geminiService = GeminiService();
@@ -476,9 +448,8 @@ class _ExplorepageState extends State<Explorepage>
                     final isUser = msg["role"] == "user";
 
                     return Align(
-                      alignment: isUser
-                          ? Alignment.centerRight
-                          : Alignment.centerLeft,
+                      alignment:
+                          isUser ? Alignment.centerRight : Alignment.centerLeft,
                       child: Container(
                         margin: const EdgeInsets.symmetric(vertical: 6),
                         padding: const EdgeInsets.all(10),
